@@ -141,7 +141,10 @@ function byggSammanstallning() {
   skrivUppfoljningFlik_(ss, data, senast, tenta);
   sakerstallMentorFlik_(ss);
   sakerstallKlasslistaFlik_(ss);
-  ufKor_(ss, ufIndata_(data, senast, tenta)); // uppfoljning.gs: Utskick + Inställningar (fångar egna fel)
+  // uppfoljning.gs: Utskick + Inställningar. I en try så att kvittot uppdateras även om
+  // filen uppfoljning saknas i projektet eller motorn fallerar (den fångar sina egna fel också).
+  try { if (typeof ufKor_ === 'function') ufKor_(ss, ufIndata_(data, senast, tenta)); }
+  catch (e) { Logger.log('Uppföljningen kördes inte: ' + e); }
   props.setProperty(PROP_UPPD, new Date().toISOString());
 }
 
@@ -614,6 +617,9 @@ function ufIndata_(data, senast, tenta) {
   });
   var elever = {};
   for (var e in data) elever[e] = { poang: data[e], senastMs: senast[e] || null, klaradeMal: tenta[e] || {} };
+  // Elever som bara finns i Tenta-av (t.ex. skrev provet utan att göra checkpoints):
+  // deras godkända prov ska räknas, annars får de Kom igång-mejl trots att de klarat en del.
+  for (var e2 in tenta) if (!elever[e2]) elever[e2] = { poang: {}, senastMs: null, klaradeMal: tenta[e2] || {} };
   return {
     kurs: UF_MA1.kurs, kursText: UF_MA1.kursText, modell: 'mastery', troskel: TROSKEL,
     kvittoUrl: UF_MA1.sajt + 'mitt-kvitto/', anmalanUrl: anm || UF_MA1.anmalan, provInfo: prov,

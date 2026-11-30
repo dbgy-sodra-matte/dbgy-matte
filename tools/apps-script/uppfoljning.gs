@@ -47,6 +47,7 @@
 
 var UF_FLIK = 'Utskick';
 var UF_INST = 'Inställningar';
+var UF_MINNE = 'uf-minne';   // dold flik: baslinjen för grattis/redo
 var UF_ZON = 'Europe/Stockholm';
 var UF_DAG = 86400000;
 
@@ -84,10 +85,11 @@ var UF_STANDARD = [
   ['EHT-adress', '', 'Vart EHT-mejlen går (elevhälsoteamets funktionsadress eller kurator). Tom = EHT-rader väntar.'],
   ['EHT-hälsning', '', 'Hur mejlet till EHT inleds, t.ex. "Hej Lena". Tom = "Hej".'],
   ['Stödtid', '', 'Visas i elevmejlen, t.ex. "onsdagar 12:30 i sal 304". Tom = "på stödtiden".'],
-  ['Trappa (dagar)', '14/28/42', 'Dagar utan checkpoint innan elev / mentor / EHT får mejl.'],
-  ['Provpåminnelser (dagar före)', '14/5', 'Ma2: när planen respektive påminnelsen skapas inför varje provdatum.'],
+  ['Trappa (dagar)', '14, 28, 42', 'Dagar utan checkpoint innan elev / mentor / EHT får mejl. Mentor kommer tidigast 7 dagar efter att elevmejlet SKICKATS, EHT tidigast 7 dagar efter mentorsmejlet. Lovdagar räknas inte.'],
+  ['Provpåminnelser (dagar före)', '14 och 5', 'Ma2: när planen respektive påminnelsen skapas inför varje provdatum.'],
   ['Veckoläge till', '', 'Adress(er) som får veckoläget måndag morgon. Tom = inget veckoläge.'],
   ['Veckobrev till mentorer', 'Nej', 'Ja = varje måndag skapas en rad per mentor med läget för hens elever (kräver din bock).'],
+  ['Lov', '', 'Lovperioder som ÅÅÅÅ-MM-DD till ÅÅÅÅ-MM-DD, flera med komma, t.ex. "2026-12-19 till 2027-01-10". Under lov skapas och skickas inget, och lovdagarna räknas inte i trappan.'],
   ['Senaste körning', '', 'Skrivs av systemet.']
 ];
 
@@ -96,6 +98,9 @@ function ufInstallningar_(ss) {
   if (!sh) {
     sh = ss.insertSheet(UF_INST);
     var rader = [['Inställning', 'Värde', 'Förklaring']].concat(UF_STANDARD);
+    // Värdekolumnen som TEXT innan något skrivs: annars gör Sheets "14/5" till 14 maj och
+    // "12:30" till ett klockslag 1899 (setValues tolkar som om läraren skrivit in det).
+    sh.getRange(1, 2, 200, 1).setNumberFormat('@');
     sh.getRange(1, 1, rader.length, 3).setValues(rader);
     sh.getRange(1, 1, 1, 3).setFontWeight('bold');
     sh.setFrozenRows(1);
@@ -109,11 +114,18 @@ function ufInstallningar_(ss) {
         .requireValueInList(['Nej', 'Ja'], true).build());
     } catch (e) { /* validering är ett skydd, inget krav */ }
   }
-  var v = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 2).getValues();
+  // Det som STÅR i cellen, inte värdet: blev något ändå ett datum läses det som läraren ser det.
+  var v = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 2).getDisplayValues();
   var m = {};
   for (var i = 1; i < v.length; i++) m[('' + v[i][0]).trim()] = ('' + v[i][1]).trim();
-  // Saknade nycklar (äldre ark) får standardvärdet.
-  for (var s = 0; s < UF_STANDARD.length; s++) if (!(UF_STANDARD[s][0] in m)) m[UF_STANDARD[s][0]] = UF_STANDARD[s][1];
+  // Saknade nycklar (äldre ark) får standardvärdet — och läggs till i fliken så att läraren ser dem.
+  for (var s = 0; s < UF_STANDARD.length; s++) {
+    if (UF_STANDARD[s][0] in m) continue;
+    m[UF_STANDARD[s][0]] = UF_STANDARD[s][1];
+    var ny = sh.getLastRow() + 1;
+    sh.getRange(ny, 2).setNumberFormat('@');
+    sh.getRange(ny, 1, 1, 3).setValues([UF_STANDARD[s]]);
+  }
 
   var trappa = ufTal_(m['Trappa (dagar)'], [14, 28, 42]);
   var paminn = ufTal_(m['Provpåminnelser (dagar före)'], [14, 5]);
@@ -130,8 +142,35 @@ function ufInstallningar_(ss) {
     trappa: trappa,
     planDagar: paminn[0], paminDagar: paminn[1],
     veckolage: m['Veckoläge till'],
-    mentorVecka: /^j/i.test(m['Veckobrev till mentorer'])
+    mentorVecka: /^j/i.test(m['Veckobrev till mentorer']),
+    lov: ufLov_(m['Lov'])
   };
+}
+
+/** "2026-12-19 till 2027-01-10, 2027-02-22 till 2027-02-26" → [['2026-12-19','2027-01-10'], …] */
+function ufLov_(s) {
+  var d = ('' + (s || '')).match(/\d{4}-\d{2}-\d{2}/g) || [];
+  var ut = [];
+  for (var i = 0; i + 1 < d.length; i += 2) ut.push(d[i] <= d[i + 1] ? [d[i], d[i + 1]] : [d[i + 1], d[i]]);
+  return ut;
+}
+function ufArLov_(iso, lov) {
+  for (var i = 0; i < lov.length; i++) if (iso >= lov[i][0] && iso <= lov[i][1]) return true;
+  return false;
+}
+/** Lovdagar mellan två ISO-datum (a exklusive, b inklusive) — dras av i trappan. */
+function ufLovdagarMellan_(a, b, lov) {
+  var n = 0;
+  for (var i = 0; i < lov.length; i++) {
+    var fran = lov[i][0] > a ? lov[i][0] : ufPlusDagar_(a, 1);
+    var till = lov[i][1] < b ? lov[i][1] : b;
+    if (till >= fran) n += ufDagarMellan_(fran, till) + 1;
+  }
+  return n;
+}
+function ufPlusDagar_(iso, n) {
+  var x = iso.split('-').map(Number);
+  return new Date(Date.UTC(x[0], x[1] - 1, x[2] + n)).toISOString().slice(0, 10);
 }
 
 function ufTal_(s, std) {
@@ -144,40 +183,55 @@ function ufTal_(s, std) {
 /** Anropas sist i byggSammanstallning(). Får ALDRIG välta aggregeringen:
  *  kvittot är viktigare än mejlen, så allt fel fångas och skrivs i Inställningar. */
 function ufKor_(ss, indata) {
-  var inst = null;
+  var inst = null, las = null;
   try {
+    // LÅS: timtriggern och en handstartad körning får aldrig gå samtidigt — båda skulle
+    // läsa samma rader, lägga in rader överst och skriva på varandras radnummer
+    // (dubbletter, dubbla mejl, en bock på fel rad). Den som inte får låset hoppar över.
+    las = LockService.getScriptLock();
+    if (!las.tryLock(0)) { las = null; Logger.log('Uppföljningen hoppade över: en annan körning pågår.'); return { hoppade: true }; }
+
     inst = ufInstallningar_(ss);
     var nu = indata.nu || new Date();
-    var elever = ufElever_(ss, indata, nu);
-    var blad = ufUtskicksblad_(ss);
-    var befintliga = ufLasRader_(blad);
+    var idag = ufIdag_(nu);
+    var lov = ufArLov_(idag, inst.lov);
+    var elever = ufElever_(ss, indata, nu, inst);
+    var befintligtBlad = ss.getSheetByName(UF_FLIK);
+    var blad = UF_TORRKOR ? null : ufUtskicksblad_(ss);
+    var befintliga = blad ? ufLasRader_(blad)
+      : (befintligtBlad && befintligtBlad.getRange(1, 3).getValue() === 'Typ' ? ufLasRader_(befintligtBlad) : []);
     var props = PropertiesService.getScriptProperties();
     var forsta = !props.getProperty('uf_start');
-    var sett = ufSett_(props);
+    var sett = ufSett_(ss);
+    var settFore = Object.keys(sett).length;
 
     var nya;
-    if (UF_PLAN_NU) nya = ufPlanNu_(elever, befintliga, indata, inst, nu);
-    else {
-      nya = inst.paus ? [] : ufNyaRader_(elever, befintliga, indata, inst, nu, sett, forsta);
-      if (!inst.paus && inst.mentorVecka) nya = nya.concat(ufMentorVecka_(elever, befintliga, indata, inst, nu));
+    if (UF_PLAN_NU) {
+      nya = ufPlanNu_(elever, befintliga, indata, inst, nu);
+      if (forsta) ufNyaRader_(elever, befintliga, indata, inst, nu, sett, true); // bara baslinjen
+    } else {
+      nya = (inst.paus || lov) ? [] : ufNyaRader_(elever, befintliga, indata, inst, nu, sett, forsta);
+      if (!inst.paus && !lov && inst.mentorVecka) nya = nya.concat(ufMentorVecka_(elever, befintliga, indata, inst, nu));
     }
     if (UF_TORRKOR) { ufLoggaTorrt_(elever, nya, inst, forsta); return { nya: nya.length, skickade: 0, torr: true }; }
     ufFyllIEfterhand_(blad, befintliga, elever, indata, inst);
     if (nya.length) ufSkrivRader_(blad, nya, inst, forsta || UF_PLAN_NU, nu);
-    if (forsta) props.setProperty('uf_start', ufIdag_(nu));
-    ufSparaSett_(props, sett);
+    if (Object.keys(sett).length !== settFore) ufSparaSett_(ss, sett);
+    if (forsta) props.setProperty('uf_start', idag);
 
     var rader = ufLasRader_(blad);
-    var skickade = ufSkicka_(blad, rader, inst, nu);
+    var skickade = lov ? 0 : ufSkicka_(blad, rader, inst, nu, elever);
     ufAktivIgen_(blad, rader, elever);
     ufVeckolage_(ss, elever, rader, indata, inst, nu, props);
 
-    ufStatus_(inst, ufTid_(nu) + ' · ' + nya.length + ' nya rader · ' + skickade + ' skickade');
+    ufStatus_(inst, ufTid_(nu) + ' · ' + nya.length + ' nya rader · ' + skickade + ' skickade' + (lov ? ' · LOV' : ''));
     return { nya: nya.length, skickade: skickade };
   } catch (e) {
     try { Logger.log('Uppföljningen stannade: ' + e + (e.stack ? '\n' + e.stack : '')); } catch (e2) {}
     if (inst) ufStatus_(inst, 'FEL ' + ufTid_(new Date()) + ': ' + e);
     return { fel: '' + e };
+  } finally {
+    if (las) try { las.releaseLock(); } catch (e3) {}
   }
 }
 
@@ -192,7 +246,7 @@ function ufStatus_(inst, text) {
 
 /** Bygger en lista med en post per elev: alla som gjort något + alla på Klasslistan.
  *  Allt som mejlen behöver räknas ut här, en gång. Ren funktion utom läsningen av flikarna. */
-function ufElever_(ss, indata, nu) {
+function ufElever_(ss, indata, nu, inst) {
   var klass = ufKlasslista_(ss);
   var mentorer = ufMentorer_(ss, klass);
   var adresser = {};
@@ -201,13 +255,13 @@ function ufElever_(ss, indata, nu) {
   var ut = [];
   for (var em in adresser) {
     var d = indata.elever[em] || { poang: {}, senastMs: null, klaradeMal: {} };
-    ut.push(ufElev_(em, d, indata, nu, klass[em], mentorer[em]));
+    ut.push(ufElev_(em, d, indata, nu, klass[em], mentorer[em], inst ? inst.lov : []));
   }
   ut.sort(function (a, b) { return a.email < b.email ? -1 : 1; });
   return ut;
 }
 
-function ufElev_(email, d, indata, nu, klassrad, mentor) {
+function ufElev_(email, d, indata, nu, klassrad, mentor, lov) {
   var T = indata.troskel || 8;
   var klar = {}, klarade = 0;
   for (var i = 0; i < indata.delmoment.length; i++) {
@@ -242,7 +296,9 @@ function ufElev_(email, d, indata, nu, klassrad, mentor) {
   return {
     email: email, namn: namn, fornamn: namn.split(' ')[0],
     senastMs: d.senastMs || null,
-    dagar: d.senastMs ? Math.floor((nu.getTime() - d.senastMs) / UF_DAG) : null,
+    // Dagar utan checkpoint, MINUS lovdagar (annars kommer en våg av mejl efter jullovet).
+    dagar: d.senastMs ? Math.max(0, Math.floor((nu.getTime() - d.senastMs) / UF_DAG) -
+      ufLovdagarMellan_(Utilities.formatDate(new Date(d.senastMs), UF_ZON, 'yyyy-MM-dd'), ufIdag_(nu), lov || [])) : null,
     klarade: klarade, totalt: indata.delmoment.length,
     mal: malInfo, allaKlara: allaKlara, nasta: nasta,
     paKlasslista: !!klassrad, mentor: mentor || null
@@ -271,7 +327,7 @@ function ufKlasslista_(ss) {
   for (var i = 0; i < v.length; i++) {
     var a = ufAdress_(v[i][0]);
     if (!a) continue;
-    ut[a] = { namn: ('' + (v[i][1] || '')).trim(), mentorNamn: ('' + (v[i][2] || '')).trim(),
+    ut[a] = { namn: ufVandNamn_(('' + (v[i][1] || '')).trim()), mentorNamn: ('' + (v[i][2] || '')).trim(),
               mentorEpost: ('' + (v[i][3] || '')).trim() };
   }
   return ut;
@@ -305,6 +361,12 @@ function ufMentorer_(ss, klass) {
   return ut;
 }
 
+/** "Svensson, Anna" → "Anna Svensson" (klasslistor exporteras ofta med efternamnet först). */
+function ufVandNamn_(n) {
+  var m = n.match(/^([^,]+),\s*(.+)$/);
+  return m ? m[2] + ' ' + m[1] : n;
+}
+
 /** fornamn.efternamn@… → "Fornamn Efternamn". Utan å/ä/ö — fyll i Klasslistan för rätt namn. */
 function ufNamnUrAdress_(email) {
   return email.split('@')[0].split(/[._]/).filter(function (s) { return s && !/^\d+$/.test(s); })
@@ -328,6 +390,8 @@ function ufUtskicksblad_(ss) {
       'ändra texten om du vill, och bocka Skicka.\n\n' +
       'Läge Godkänn/Auto: bockade rader skickas inom en timme (vardagar 07–18) och får tid i Skickat.\n' +
       'Läge Länkar: skicka själv från Gmail-länken och bocka sedan — då antecknas datumet.\n\n' +
+      'Vill du INTE skicka en rad: skriv "nej" i Skickat. Radera aldrig rader (de skapas då igen), ' +
+      'och sortera inte fliken — använd ett filter i stället (Data → Skapa filtervy).\n\n' +
       'Raderna skrivs aldrig över. Det här är också loggen över vad som skickats. ' +
       '"Aktiv igen" fylls i när eleven gjort en checkpoint efter mejlet. Läget ställs i fliken Inställningar.');
     sh.setFrozenRows(1);
@@ -351,7 +415,8 @@ function ufLasRader_(sh) {
       rad: i + 2, skapad: ufIsoAv_(r[UF_KOL.skapad - 1]), elev: ('' + r[UF_KOL.elev - 1]).toLowerCase(),
       typ: '' + r[UF_KOL.typ - 1], till: ('' + r[UF_KOL.till - 1]).trim(), amne: '' + r[UF_KOL.amne - 1],
       skicka: r[UF_KOL.skicka - 1] === true, skickat: r[UF_KOL.skickat - 1],
-      aktiv: r[UF_KOL.aktiv - 1], text: '' + r[UF_KOL.text - 1], nyckel: '' + r[UF_KOL.nyckel - 1]
+      aktiv: r[UF_KOL.aktiv - 1], anteckning: '' + r[UF_KOL.anteckning - 1],
+      text: '' + r[UF_KOL.text - 1], nyckel: '' + r[UF_KOL.nyckel - 1]
     });
   }
   return ut;
@@ -369,56 +434,74 @@ function ufTypAv_(nyckel) { return ('' + nyckel).split('|')[1] || ''; }
 // ═════════════════════ VILKA RADER SKA TILL? ═════════════════════
 
 function ufNyaRader_(elever, befintliga, indata, inst, nu, sett, forsta) {
-  var finns = {}, senasteElevmejl = {}, startRad = {}, harTyp = {};
+  var finns = {}, perNyckel = {}, senasteElevmejl = {}, harTyp = {};
   for (var i = 0; i < befintliga.length; i++) {
     var b = befintliga[i];
     finns[b.nyckel] = true;
+    perNyckel[b.nyckel] = b;
     var t = ufTypAv_(b.nyckel);
     harTyp[b.elev + '|' + t] = harTyp[b.elev + '|' + t] || [];
     harTyp[b.elev + '|' + t].push(b);
     if (UF_TYP[t] && UF_TYP[t].till === 'elev' && t !== 'pamin') {
       if (!senasteElevmejl[b.elev] || b.skapad > senasteElevmejl[b.elev]) senasteElevmejl[b.elev] = b.skapad;
     }
-    if (t === 'start' && (!startRad[b.elev] || b.skapad < startRad[b.elev])) startRad[b.elev] = b.skapad;
   }
   var idag = ufIdag_(nu);
+  // Dagar sedan raden med nyckeln k faktiskt SKICKADES (lovdagar oräknade), eller -1 om den inte skickats.
+  var sedanSkickat = function (k) {
+    var r = perNyckel[k];
+    if (!r || !(r.skickat instanceof Date)) return -1;
+    var d = Utilities.formatDate(r.skickat, UF_ZON, 'yyyy-MM-dd');
+    return ufDagarMellan_(d, idag) - ufLovdagarMellan_(d, idag, inst.lov);
+  };
+  var MELLAN = 7;  // minst en vecka mellan två steg i trappan
   var nya = [];
 
   for (var e = 0; e < elever.length; e++) {
     var el = elever[e];
-    if (el.allaKlara) continue;
+    var klar = el.allaKlara;
     var kandidater = [];   // elevmejl — högst ett per körning och vecka
-    var ovriga = [];       // mentor/EHT — ingen veckogräns
+    var ovriga = [];       // mentor/EHT — ingen veckogräns, men varje steg kräver att förra steget SKICKATS
+    // Har gjort alla checkpoints inför varje prov som återstår = väntar på provdagen, inte borta.
+    // Den eleven får elevmejlet (som säger att hen är redo), men eskaleras inte till mentor/EHT.
+    var baraVantar = el.mal.some(function (m) { return !m.godkand; }) &&
+      el.mal.every(function (m) { return m.godkand || m.redo; });
+    var harGodkant = el.mal.some(function (m) { return m.godkand; });
 
-    // Trappan för den som börjat men tystnat.
-    if (el.senastMs) {
-      var steg = el.dagar > inst.trappa[2] ? 3 : el.dagar > inst.trappa[1] ? 2 : el.dagar > inst.trappa[0] ? 1 : 0;
+    if (!klar && el.senastMs) {
       var sd = Utilities.formatDate(new Date(el.senastMs), UF_ZON, 'yyyy-MM-dd');
-      if (steg >= 1) kandidater.push({ typ: 'inaktiv', nyckel: el.email + '|inaktiv|' + sd });
-      if (steg >= 2) ovriga.push({ typ: 'mentor', nyckel: el.email + '|mentor|inaktiv|' + sd, steg: 2, orsak: 'inaktiv' });
-      if (steg >= 3) ovriga.push({ typ: 'eht', nyckel: el.email + '|eht|inaktiv|' + sd, steg: 3, orsak: 'inaktiv' });
-    } else if (el.paKlasslista) {
-      // Aldrig börjat. Trappan räknas från dagen då Kom igång-raden skapades.
-      kandidater.push({ typ: 'start', nyckel: el.email + '|start' });
-      if (startRad[el.email]) {
-        var sedan = ufDagarMellan_(startRad[el.email], idag);
-        if (sedan >= inst.trappa[0]) ovriga.push({ typ: 'mentor', nyckel: el.email + '|mentor|start', steg: 2, orsak: 'start' });
-        if (sedan >= inst.trappa[1]) ovriga.push({ typ: 'eht', nyckel: el.email + '|eht|start', steg: 3, orsak: 'start' });
+      var kI = el.email + '|inaktiv|' + sd, kM = el.email + '|mentor|inaktiv|' + sd;
+      if (el.dagar > inst.trappa[0]) kandidater.push({ typ: 'inaktiv', nyckel: kI });
+      if (!baraVantar) {
+        var sI = sedanSkickat(kI), sM = sedanSkickat(kM);
+        if (el.dagar > inst.trappa[1] && sI >= MELLAN)
+          ovriga.push({ typ: 'mentor', nyckel: kM, steg: 2, orsak: 'inaktiv', fore: kI });
+        if (el.dagar > inst.trappa[2] && sM >= MELLAN)
+          ovriga.push({ typ: 'eht', nyckel: el.email + '|eht|inaktiv|' + sd, steg: 3, orsak: 'inaktiv', fore: kM });
       }
+    } else if (!klar && el.paKlasslista && !harGodkant) {
+      // Aldrig börjat. Trappan räknas från dagen då Kom igång-mejlet SKICKADES.
+      var kS = el.email + '|start', kMS = el.email + '|mentor|start';
+      kandidater.push({ typ: 'start', nyckel: kS });
+      if (sedanSkickat(kS) >= inst.trappa[0])
+        ovriga.push({ typ: 'mentor', nyckel: kMS, steg: 2, orsak: 'start', fore: kS });
+      if (sedanSkickat(kMS) >= Math.max(MELLAN, inst.trappa[1] - inst.trappa[0]))
+        ovriga.push({ typ: 'eht', nyckel: el.email + '|eht|start', steg: 3, orsak: 'start', fore: kMS });
     }
 
     for (var m = 0; m < el.mal.length; m++) {
       var mi = el.mal[m];
-      // Grattis och Redo: bara övergångar som sker efter att motorn startats.
+      // Grattis och Redo: bara övergångar som sker efter att motorn startats. Grattis även
+      // för den som just klarat SISTA delen (klar = true), annars får den eleven inget.
       if (mi.godkand) {
         var kg = el.email + '|grattis|' + mi.namn;
         if (forsta) sett[kg] = 1; else if (!sett[kg]) kandidater.push({ typ: 'grattis', nyckel: kg, mal: mi });
-      } else if (mi.redo) {
+      } else if (mi.redo && !klar) {
         var kr = el.email + '|redo|' + mi.namn;
         if (forsta) sett[kr] = 1; else if (!sett[kr]) kandidater.push({ typ: 'redo', nyckel: kr, mal: mi });
       }
       // Provdatum (Ma2): plan 14 dagar före, påminnelse 5 dagar före.
-      if (!mi.godkand && mi.nastaDatum) {
+      if (!klar && !mi.godkand && mi.nastaDatum) {
         var kvarDagar = ufDagarMellan_(idag, mi.nastaDatum);
         if (kvarDagar <= inst.planDagar && kvarDagar > inst.paminDagar)
           kandidater.push({ typ: 'plan', nyckel: el.email + '|plan|' + mi.namn + '|' + mi.nastaDatum, mal: mi, kvarDagar: kvarDagar });
@@ -523,7 +606,8 @@ function ufText_(k, el, indata, inst, befintliga, nu) {
         : nastaRad;
       return { amne: k_ + ' – vi plockar upp där du slutade',
         text: hej + 'Det var ett tag sedan du jobbade i ' + indata.kursText + ', senast ' + ufDatumText_(el.senastMs) + '. ' +
-          'Allt du har gjort ligger kvar: du har klarat ' + el.klarade + ' av ' + el.totalt + ' checkpoints.\n\n' +
+          (el.klarade > 0 ? 'Allt du har gjort ligger kvar: du har klarat ' + el.klarade + ' av ' + el.totalt + ' checkpoints.\n\n'
+            : 'Allt du har gjort ligger kvar, och du har redan kommit igång.\n\n') +
           mitt + '\n\n' +
           'Vilken dag gör du nästa pass? Svara med dagen. Strular något (inloggning, var du ska börja) så skriv det, ' +
           'så hjälper jag dig. Du kan också komma ' + stod + '.\n\n' + kvitto + slut };
@@ -579,13 +663,14 @@ function ufText_(k, el, indata, inst, befintliga, nu) {
     }
     case 'mentor': {
       var mentorNamn = el.mentor ? el.mentor.namn : '';
+      // Mentorsraden skapas bara när elevmejlet (k.fore) är SKICKAT, så datumet finns.
+      var foreDatum = ufSkickatDatum_(befintliga, k.fore);
+      var mejlRad = foreDatum ? 'Jag mejlade hen ' + foreDatum + ' med en direktlänk till nästa steg, men hen har inte kommit igång.'
+        : 'Hen har fått ett mejl från mig med en direktlänk till nästa steg.';
       var vad = k.orsak === 'start'
-        ? el.namn + ' står på listan för ' + indata.kursText + ' men har inte börjat, trots ett mejl från mig ' +
-          'med en direktlänk för ' + ufDagarSedanStart_(befintliga, el.email, nu) + ' dagar sedan.'
+        ? el.namn + ' står på listan för ' + indata.kursText + ' men har inte börjat. ' + mejlRad
         : el.namn + ' läser ' + indata.kursText + ' men har inte jobbat i kursen sedan ' + ufDatumText_(el.senastMs) +
-          ' (' + el.dagar + ' dagar). Hen har klarat ' + el.klarade + ' av ' + el.totalt + ' checkpoints. ' +
-          (ufHistorik_(befintliga, el.email).length ? 'Hen har fått ett mejl från mig med ett konkret nästa steg.'
-            : 'Hen får samtidigt ett mejl från mig med ett konkret nästa steg.');
+          '. Hen har klarat ' + el.klarade + ' av ' + el.totalt + ' checkpoints. ' + mejlRad;
       return { amne: el.namn + ' i ' + k_ + ' – kan du ta ett snack?',
         text: ufHej_(mentorNamn) + '\n\n' + vad + '\n\n' +
           'Kan du ta upp det vid nästa mentorssamtal? Två frågor räcker: "Vad har hindrat dig?" och ' +
@@ -600,7 +685,8 @@ function ufText_(k, el, indata, inst, befintliga, nu) {
         ? el.namn + ' står på listan för ' + indata.kursText + ' men har inte påbörjat kursen.'
         : el.namn + ' läser ' + indata.kursText + ' och har inte varit aktiv i kursen sedan ' + ufDatumText_(el.senastMs) +
           ' (' + el.dagar + ' dagar). Hen har klarat ' + el.klarade + ' av ' + el.totalt + ' checkpoints.';
-      return { amne: 'Till EHT: ' + el.namn + ', ' + k_,
+      // Inget elevnamn i ämnesraden: den syns i inkorgslistor och notiser.
+      return { amne: 'Till EHT: en elev i ' + k_ + ' som inte är aktiv',
         text: inst.ehtHalsning + '!\n\n' + lage2 + '\n\n' +
           'Det här har gjorts hittills:\n' + (hist.length ? hist.join('\n') : '• Inga kontakter loggade i systemet.') + '\n\n' +
           'Jag lyfter eleven enligt skolans rutin, eftersom det finns risk att hen inte når godkänt i kursen. ' +
@@ -657,6 +743,13 @@ function ufHistorik_(befintliga, email) {
   return ut;
 }
 
+/** "3 november" — när raden med nyckeln k skickades, eller '' om den inte skickats. */
+function ufSkickatDatum_(befintliga, k) {
+  for (var i = 0; i < befintliga.length; i++)
+    if (befintliga[i].nyckel === k && befintliga[i].skickat instanceof Date) return ufDatumText_(befintliga[i].skickat.getTime());
+  return '';
+}
+
 function ufDagarSedanStart_(befintliga, email, nu) {
   for (var i = 0; i < befintliga.length; i++)
     if (befintliga[i].elev === email && ufTypAv_(befintliga[i].nyckel) === 'start')
@@ -689,9 +782,10 @@ function ufSkrivRader_(sh, nya, inst, forsta, nu) {
     var n = nya[i];
     var till = n.till || ufSaknas_(n.typ);
     vals.push([idag, n.elev, UF_TYP[n.typ].namn, till, n.amne]);
-    lankar.push([ufLank_(n.till ? 'Öppna' : '—', n.till ? ufGmail_(n.till, n.amne, n.text, inst) : null)]);
+    lankar.push([ufLank_(n.till ? 'Öppna' : '—', n.till ? ufGmail_(n.till, n.amne, n.text, inst, n.typ === 'eht') : null)]);
   }
-  sh.getRange(2, 1, nya.length, 5).setValues(vals).setFontWeight('normal');
+  sh.getRange(2, 1, nya.length, 5).setValues(vals);
+  sh.getRange(2, 1, nya.length, UF_HEAD.length).setFontWeight('normal'); // annars ärver de rubrikradens fetstil
   sh.getRange(2, UF_KOL.lank, nya.length, 1).setRichTextValues(lankar);
   sh.getRange(2, UF_KOL.skicka, nya.length, 1).insertCheckboxes();
   var auto = [], ovr = [];
@@ -740,37 +834,73 @@ function ufFyllIEfterhand_(sh, rader, elever, indata, inst) {
       r.till = till; r.text = text;
     }
     if (till.indexOf('@') < 0) continue;
-    lankar[i][0] = ufLank_('Öppna', ufGmail_(till, r.amne, text, inst));
+    lankar[i][0] = ufLank_('Öppna', ufGmail_(till, r.amne, text, inst, t === 'eht'));
     andrad = true;
   }
   if (andrad) sh.getRange(2, UF_KOL.lank, rader.length, 1).setRichTextValues(lankar);
 }
 
 /** Skickar bockade rader. Returnerar antal skickade. */
-function ufSkicka_(sh, rader, inst, nu) {
-  var antal = 0;
+function ufSkicka_(sh, rader, inst, nu, elever) {
+  var antal = 0, mottagare = 0;
   var fonster = ufIFonster_(nu);
   var kvot = 100;
   try { kvot = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  var perEmail = {};
+  for (var e = 0; e < (elever || []).length; e++) perEmail[elever[e].email] = elever[e];
   for (var i = 0; i < rader.length; i++) {
     var r = rader[i];
     if (!r.skicka || (r.skickat !== '' && r.skickat != null)) continue;
+    // Raden kan ha flyttats sedan den lästes (läraren sorterar eller raderar medan körningen pågår):
+    // skriv och skicka bara om nyckeln fortfarande står på samma rad.
+    if (('' + sh.getRange(r.rad, UF_KOL.nyckel).getValue()) !== r.nyckel) continue;
+    // Läget kan ha ändrats sedan raden skapades — eleven kan ha kommit tillbaka. Ett "det var ett
+    // tag sedan"-mejl eller en mentors-/EHT-signal till en elev som är igång igen skickas inte.
+    var inaktuell = ufInaktuell_(r, perEmail[r.elev]);
+    if (inaktuell) {
+      sh.getRange(r.rad, UF_KOL.skickat).setValue('inaktuell');
+      sh.getRange(r.rad, UF_KOL.anteckning).setValue(inaktuell);
+      continue;
+    }
     if (inst.lage === 'lankar') { sh.getRange(r.rad, UF_KOL.skickat).setValue(nu); continue; }
     if (!fonster) continue;
     if (r.till.indexOf('@') < 0) { sh.getRange(r.rad, UF_KOL.anteckning).setValue('Väntar: ' + r.till); continue; }
-    if (kvot - antal <= 5) { sh.getRange(r.rad, UF_KOL.anteckning).setValue('Väntar: dagens mejlkvot slut'); continue; }
+    // EHT-mejl går bara till EHT — ingen kopia (dataminimering).
+    var typ = ufTypAv_(r.nyckel);
+    var cc = typ === 'eht' ? '' : inst.kopia;
+    var antalMottagare = 1 + (cc ? cc.split(',').filter(function (x) { return x.trim(); }).length : 0);
+    if (kvot - mottagare - antalMottagare < 5) { sh.getRange(r.rad, UF_KOL.anteckning).setValue('Väntar: dagens mejlkvot slut'); continue; }
     try {
       var opt = { to: r.till, subject: r.amne, body: r.text, name: inst.avsandare };
-      if (inst.kopia) opt.cc = inst.kopia;
+      if (cc) opt.cc = cc;
       MailApp.sendEmail(opt);
       sh.getRange(r.rad, UF_KOL.skickat).setValue(new Date(nu.getTime()));
-      antal++;
-    } catch (e) {
-      // Ett fel skrivs ut och raden lämnas oskickad — ta bort bocken och sätt den igen för att försöka på nytt.
-      sh.getRange(r.rad, UF_KOL.skickat).setValue('FEL: ' + ('' + e).slice(0, 120));
+      try { SpreadsheetApp.flush(); } catch (e1) {}
+      antal++; mottagare += antalMottagare;
+    } catch (e2) {
+      // Felet skrivs i Anteckning och bocken tas bort. Raden räknas som OSKICKAD:
+      // bocka igen för att försöka på nytt (t.ex. efter att adressen rättats).
+      sh.getRange(r.rad, UF_KOL.skicka).setValue(false);
+      sh.getRange(r.rad, UF_KOL.anteckning).setValue('FEL ' + ufTid_(nu) + ': ' + ('' + e2).slice(0, 120));
     }
   }
   return antal;
+}
+
+/** Varför en bockad rad inte längre ska skickas, eller '' om den ska det. */
+function ufInaktuell_(r, el) {
+  var t = ufTypAv_(r.nyckel);
+  if (!el) return '';
+  if (t === 'inaktiv' || ((t === 'mentor' || t === 'eht') && r.nyckel.indexOf('|inaktiv|') >= 0)) {
+    // Nyckeln bär datumet för elevens senaste checkpoint när raden skapades.
+    var sd = r.nyckel.split('|').pop();
+    var nuSd = el.senastMs ? Utilities.formatDate(new Date(el.senastMs), UF_ZON, 'yyyy-MM-dd') : '';
+    if (nuSd && nuSd !== sd) return 'Inaktuell: eleven har gjort en checkpoint efter att raden skapades (' + nuSd + ').';
+  }
+  if ((t === 'start' || ((t === 'mentor' || t === 'eht') && /\|start$/.test(r.nyckel))) && el.senastMs)
+    return 'Inaktuell: eleven har kommit igång.';
+  if (el.allaKlara && t !== 'grattis') return 'Inaktuell: eleven har klarat hela kursen.';
+  return '';
 }
 
 /** "Aktiv igen" = eleven har lämnat in en checkpoint EFTER att mejlet skickades. */
@@ -801,6 +931,7 @@ function ufVeckolage_(ss, elever, rader, indata, inst, nu, props) {
   var klara = elever.filter(function (e) { return e.allaKlara; });
   var vantar = rader.filter(function (r) { return !r.skicka && (r.skickat === '' || r.skickat == null); });
   var vantMentor = vantar.filter(function (r) { var t = UF_TYP[ufTypAv_(r.nyckel)]; return t && t.till !== 'elev'; });
+  var felRader = rader.filter(function (r) { return /^FEL /.test(r.anteckning) && !r.skicka; });
 
   var malRader = indata.mal.map(function (m, i) {
     var redo = elever.filter(function (e) { return e.mal[i] && e.mal[i].redo; }).length;
@@ -821,6 +952,7 @@ function ufVeckolage_(ss, elever, rader, indata, inst, nu, props) {
     malRader.join('\n') + '\n\n' +
     (vantar.length ? 'Väntar på dig i fliken Utskick: ' + vantar.length + ' mejl, varav ' + vantMentor.length +
       ' till mentor eller EHT.\n' + ss.getUrl() + '\n\n' : 'Inga mejl väntar i Utskick.\n\n') +
+    (felRader.length ? '⚠️ ' + felRader.length + ' mejl gick inte att skicka (se Anteckning i Utskick, rätta och bocka igen).\n\n' : '') +
     (tystLista.length ? 'Tysta just nu:\n' + tystLista.join('\n') + '\n\n' : '') +
     'Det här mejlet skickas automatiskt varje måndag. Stäng av det i fliken Inställningar.';
   try {
@@ -834,14 +966,17 @@ function ufVeckolage_(ss, elever, rader, indata, inst, nu, props) {
 // ═════════════════════ SMÅ HJÄLPARE ═════════════════════
 
 /** Gmails skrivfönster med allt ifyllt, i avsändarens konto. Inget skickas av länken. */
-function ufGmail_(till, amne, text, inst) {
+function ufGmail_(till, amne, text, inst, utanKopia) {
   var avs = '';
   try { avs = Session.getEffectiveUser().getEmail() || ''; } catch (e) {}
   // Gmail-länkar över ~8 000 tecken öppnas inte; korta texten hellre än att länken dör.
-  var kropp = text.length > 5500 ? text.slice(0, 5500) + '\n[… läs resten i arkets Text-kolumn]' : text;
+  // Gränsen gäller den KODADE länken (å/ä/ö blir sex tecken var).
+  var kropp = text;
+  while (encodeURIComponent(kropp).length > 6500) kropp = kropp.slice(0, Math.floor(kropp.length * 0.9));
+  if (kropp !== text) kropp += '\n[… läs resten i arkets Text-kolumn]';
   return 'https://mail.google.com/mail/?' + (avs ? 'authuser=' + encodeURIComponent(avs) + '&' : '') +
     'view=cm&fs=1&to=' + encodeURIComponent(till) +
-    (inst.kopia ? '&cc=' + encodeURIComponent(inst.kopia) : '') +
+    (inst.kopia && !utanKopia ? '&cc=' + encodeURIComponent(inst.kopia) : '') +
     '&su=' + encodeURIComponent(amne) + '&body=' + encodeURIComponent(kropp);
 }
 
@@ -904,11 +1039,22 @@ function ufLista_(a) {
 }
 
 /** Grattis/redo-lägen som redan fanns när motorn startades (se grundreglerna). */
-function ufSett_(props) {
-  try { return JSON.parse(props.getProperty('uf_sett') || '{}'); } catch (e) { return {}; }
+function ufSett_(ss) {
+  // Baslinjen (grattis/redo-lägen som redan fanns, och de som redan mejlats) ligger i en DOLD
+  // flik, inte i Script Properties: där är taket 9 kB per värde, och ett tyst misslyckat
+  // sparande hade fått gamla lägen att komma tillbaka som nyheter.
+  var ut = {};
+  var sh = ss.getSheetByName(UF_MINNE);
+  if (!sh || sh.getLastRow() < 1) return ut;
+  var v = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
+  for (var i = 0; i < v.length; i++) if (v[i][0]) ut['' + v[i][0]] = 1;
+  return ut;
 }
-function ufSparaSett_(props, sett) {
-  try { props.setProperty('uf_sett', JSON.stringify(sett)); } catch (e) { Logger.log('uf_sett kunde inte sparas: ' + e); }
+function ufSparaSett_(ss, sett) {
+  var sh = ss.getSheetByName(UF_MINNE);
+  if (!sh) { sh = ss.insertSheet(UF_MINNE); try { sh.hideSheet(); } catch (e) {} }
+  var nycklar = Object.keys(sett).sort().map(function (k) { return [k]; });
+  if (nycklar.length) sh.getRange(1, 1, nycklar.length, 1).setValues(nycklar);
 }
 
 // ═════════════════════ FÖR LÄRAREN I EDITORN ═════════════════════

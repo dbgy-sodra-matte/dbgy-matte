@@ -263,7 +263,10 @@ function byggSammanstallning() {
   skrivFragorFlik_(ss, fragor);
   skrivUppfoljningFlik_(ss, data, senast, prov);
   sakerstallKlasslistaFlik_(ss);
-  ufKor_(ss, ufIndata_(data, senast, prov)); // uppfoljning.gs: Utskick + Inställningar (fångar egna fel)
+  // uppfoljning.gs: Utskick + Inställningar. I en try så att kvittot uppdateras även om
+  // filen uppfoljning saknas i projektet eller motorn fallerar (den fångar sina egna fel också).
+  try { if (typeof ufKor_ === 'function') ufKor_(ss, ufIndata_(data, senast, prov)); }
+  catch (e) { Logger.log('Uppföljningen kördes inte: ' + e); }
   props.setProperty(PROP_UPPD, new Date().toISOString());
 }
 
@@ -520,6 +523,9 @@ function ufIndata_(data, senast, prov) {
   });
   var elever = {};
   for (var e in data) elever[e] = { poang: data[e], senastMs: senast[e] || null, klaradeMal: prov[e] || {} };
+  // Elever som bara finns i Deltentor (t.ex. skrev provet utan att göra checkpoints):
+  // deras godkända prov ska räknas, annars får de Kom igång-mejl trots att de klarat en del.
+  for (var e2 in prov) if (!elever[e2]) elever[e2] = { poang: {}, senastMs: null, klaradeMal: prov[e2] || {} };
   return {
     kurs: k.titel.replace('Prövning ', ''), kursText: 'prövningen i ' + k.titel.replace('Prövning ', ''),
     modell: 'deltentor', troskel: TROSKEL,
