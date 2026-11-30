@@ -713,10 +713,17 @@ function ufSaknas_(typ) {
  *  med rätt hälsning. Och Gmail-länken på osända rader byggs om ur Text-kolumnen,
  *  så att lärarens ändringar följer med även i läge Länkar. */
 function ufFyllIEfterhand_(sh, rader, elever, indata, inst) {
+  if (!rader.length) return;
   var perEmail = {};
   for (var e = 0; e < elever.length; e++) perEmail[elever[e].email] = elever[e];
+  // Länkkolumnen läses och skrivs i ETT anrop var. Cell för cell blir det hundratals
+  // Sheets-anrop i timmen när fliken växer, och körningen delar 6-minutersgränsen med
+  // läsningen av alla checkpointformulär. rader[i] ligger på rad i + 2 (ufLasRader_).
+  var lankar = sh.getRange(2, UF_KOL.lank, rader.length, 1).getRichTextValues();
+  var andrad = false;
   for (var i = 0; i < rader.length; i++) {
     var r = rader[i];
+    if (!lankar[i][0]) lankar[i][0] = ufLank_('—', null);
     if (r.skickat !== '' && r.skickat != null) continue;
     var t = ufTypAv_(r.nyckel);
     if (!UF_TYP[t]) continue;
@@ -732,8 +739,11 @@ function ufFyllIEfterhand_(sh, rader, elever, indata, inst) {
       if (text !== r.text) sh.getRange(r.rad, UF_KOL.text).setValue(text);
       r.till = till; r.text = text;
     }
-    sh.getRange(r.rad, UF_KOL.lank).setRichTextValue(ufLank_('Öppna', ufGmail_(till, r.amne, text, inst)));
+    if (till.indexOf('@') < 0) continue;
+    lankar[i][0] = ufLank_('Öppna', ufGmail_(till, r.amne, text, inst));
+    andrad = true;
   }
+  if (andrad) sh.getRange(2, UF_KOL.lank, rader.length, 1).setRichTextValues(lankar);
 }
 
 /** Skickar bockade rader. Returnerar antal skickade. */
