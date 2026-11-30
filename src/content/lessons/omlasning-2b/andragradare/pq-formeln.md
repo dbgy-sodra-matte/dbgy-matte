@@ -41,7 +41,7 @@ how_to:
   - Börja med kom-igång-frågorna, de repeterar förra delmomentet
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## Formeln
@@ -190,21 +190,21 @@ exercises:
 
         Rimlighetskoll: 5 + 1 = 6 ✓ och 5 · 1 = 5 ✓
 
-    - equation: "Lös ekvationen: 3x² − 24x = 60"
+    - equation: "Lös ekvationen: 3x² − 21x = 54"
       hint1: "Två saker måste fixas innan formeln: högerledet ska bli 0, och trean framför x² ska bort."
-      hint2: "3x² − 24x − 60 = 0, dela sedan alla termer med 3: x² − 8x − 20 = 0."
-      answer: ["x = 10 och x = −2", "10 och −2", "10 och -2", "x = 10, x = -2", "10, -2", "-2, 10"]
+      hint2: "3x² − 21x − 54 = 0, dela sedan alla termer med 3: x² − 7x − 18 = 0."
+      answer: ["x = 9 och x = −2", "9 och −2", "9 och -2", "x = 9, x = -2", "9, -2", "-2, 9"]
       solution: |
-        3x² − 24x = 60
-        3x² − 24x − 60 = 0
+        3x² − 21x = 54
+        3x² − 21x − 54 = 0
 
-        Dela alla termer med 3: x² − 8x − 20 = 0
+        Dela alla termer med 3: x² − 7x − 18 = 0
 
-        p = −8 och q = −20
+        p = −7 och q = −18
 
-        **x = 10 och x = −2**
+        **x = 9 och x = −2**
 
-        Kontroll: 3 · 10² − 24 · 10 = 300 − 240 = 60 ✓
+        Kontroll: 3 · 9² − 21 · 9 = 243 − 189 = 54 ✓
 
     - equation: "En rektangulär gräsmatta har en långsida som är 10 m längre än kortsidan. Arean är 600 m². Beräkna gräsmattans omkrets."
       hint1: "Kalla kortsidan x. Vad blir långsidan, och vad blir arean uttryckt i x?"

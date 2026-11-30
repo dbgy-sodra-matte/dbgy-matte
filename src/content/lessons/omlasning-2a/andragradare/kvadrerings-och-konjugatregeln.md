@@ -42,7 +42,7 @@ how_to:
   - Börja med repetitionen högst upp, den håller tidigare delmoment vid liv
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## Kvadreringsregeln, plusvarianten
@@ -194,16 +194,16 @@ exercises:
 
         Kontroll: x² − 11x + 11x − 121 = x² − 121 ✓
 
-    - equation: "Utveckla: (7 − x)²"
-      hint1: "Andra kvadreringsregeln gäller även när talet står först. Här är a = 7 och b = x."
-      hint2: "7² − 2 · 7 · x + x²"
-      answer: ["49 − 14x + x²", "49 - 14x + x^2", "x² − 14x + 49", "x^2 - 14x + 49", "49-14x+x²"]
+    - equation: "Utveckla: (5 − x)²"
+      hint1: "Andra kvadreringsregeln gäller även när talet står först. Här är a = 5 och b = x."
+      hint2: "5² − 2 · 5 · x + x²"
+      answer: ["25 − 10x + x²", "25 - 10x + x^2", "x² − 10x + 25", "x^2 - 10x + 25", "25-10x+x²"]
       solution: |
-        (7 − x)² = 7² − 2 · 7 · x + x²
+        (5 − x)² = 5² − 2 · 5 · x + x²
 
-        **= 49 − 14x + x²**
+        **= 25 − 10x + x²**
 
-        Samma sak som x² − 14x + 49, bara skrivet i annan ordning.
+        Samma sak som x² − 10x + 25, bara skrivet i annan ordning.
 
     - equation: "Vilket uttryck ska stå i parentesen? ( ) · (9 − y) = 81 − y²"
       hint1: "Högerledet är en differens av två kvadrater. Vilket konjugatpar ger det?"

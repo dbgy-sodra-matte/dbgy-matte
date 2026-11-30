@@ -5,7 +5,7 @@ course: omlasning-2a
 moment: del-2
 moment_title: "Del 2 — generalrepetition"
 lesson_number: 1
-lesson_total: 1
+lesson_total: 3
 
 success_criteria:
   - Klara blandade uppgifter från alla tre områdena i Del 2 utan ledtrådar
@@ -191,6 +191,8 @@ exercises:
 
 prev: statistik/redo-att-tenta
 prev_lesson_title: "Redo att tenta? — Statistik"
+next: del-2/ovningsprov-1
+next_lesson_title: "Övningsprov 1 — Del 2"
 ---
 
 ## Provsimulering
@@ -209,7 +211,7 @@ Gör dem i ett svep, på papper, med miniräknare bredvid. Sikta på en timme.
 
 ## Vad Del 2 innehåller
 
-Provet i vecka 47 täcker tre områden:
+Del 2 täcker tre områden:
 
 - **Räta linjens ekvation och ekvationssystem**: k och m, linjen ur två punkter, grafisk lösning, substitution, addition, problemlösning
 - **Potenser och exponentialekvationer**: potenslagarna, potensekvationer, exponentialfunktioner, prövning

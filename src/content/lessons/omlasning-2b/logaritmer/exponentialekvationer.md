@@ -40,7 +40,7 @@ how_to:
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
   - Du behöver miniräknare med lg-knapp
-  - Klarar du alla sex utan ledtrådar är området genomtränat, gå vidare till "Redo att tenta?"
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## Basen är 10: logaritmera direkt

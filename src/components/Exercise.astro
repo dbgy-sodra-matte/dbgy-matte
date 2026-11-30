@@ -42,7 +42,12 @@ const mv = (html: string) => (mattetyp ? kursiveraHtml(html) : html);
  * en hel strang att arbeta med. brakHtml() behover se "x/4", inte
  * "<i>x</i>/4". Se src/lib/brak.mjs. */
 const bk = (html: string) => (mattetyp ? brakHtml(html) : html);
-const eqHtml = mv(bk(mdField(equation)).replace(/\n/g, '<br>').replace(/\^(-?\w+)/g, '<sup>$1</sup>'));
+/* Övningsprov: "Uppgift 3a: …" visar provets eget nummer (3a) i stället för löpnumret och
+ * skalas av i texten. Utan det stod det "5. Uppgift 3𝑎: …", med a:et kursiverat som en variabel.
+ * Bara visningen — frågetexten som bedömaren får är orörd. */
+const provNr = equation.match(/^\s*Uppgift\s+(\d+[a-h]?)\s*:\s*/);
+const visadText = provNr ? equation.slice(provNr[0].length) : equation;
+const eqHtml = mv(bk(mdField(visadText)).replace(/\n/g, '<br>').replace(/\^(-?\w+)/g, '<sup>$1</sup>'));
 const hintHtml = [hint1, hint2, hint3].map((h) => (h ? mv(bk(mdField(h))) : h));
 const solutionHtml = solution ? mv(bk(mdField(solution))) : solution;
 
@@ -65,7 +70,7 @@ const behoverBrak =
 
 <article class={`exercise ${levelClass}`} id={exId} data-answers={JSON.stringify(answers)} data-number={number} data-open-answer={hasAnswer ? "false" : "true"} data-total-hints={totalHints}>
   <header class="ex-header">
-    <span class="ex-num tabular">{number}.</span>
+    <span class="ex-num tabular">{provNr ? provNr[1] : number}.</span>
     <span class="ex-eq" set:html={eqHtml}></span>
     <span class="ex-badge" title={`KM-nivå: ${level}-poäng`}>{level}<sub>p</sub></span>
   </header>

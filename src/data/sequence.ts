@@ -247,6 +247,8 @@ export const sequences: Record<string, string[]> = {
     'omlasning-2b/andragradare/redo-att-tenta',
 
     'omlasning-2b/del-1/generalrepetition',
+    'omlasning-2b/del-1/ovningsprov-1',
+    'omlasning-2b/del-1/ovningsprov-2',
 
     // ══ DEL 2 ══
     // Logaritmer och exponentialekvationer (4 delmoment)
@@ -273,6 +275,8 @@ export const sequences: Record<string, string[]> = {
     'omlasning-2b/geometri/redo-att-tenta',
 
     'omlasning-2b/del-2/generalrepetition',
+    'omlasning-2b/del-2/ovningsprov-1',
+    'omlasning-2b/del-2/ovningsprov-2',
   ],
 
   /**
@@ -295,6 +299,8 @@ export const sequences: Record<string, string[]> = {
     'omlasning-2a/andragradare/andragradsfunktioner-problemlosning',
     'omlasning-2a/andragradare/redo-att-tenta',
     'omlasning-2a/del-1/generalrepetition',
+    'omlasning-2a/del-1/ovningsprov-1',
+    'omlasning-2a/del-1/ovningsprov-2',
     // ── Del 2 ──
     'omlasning-2a/ekvationssystem/funktionsbegreppet-fx',
     'omlasning-2a/ekvationssystem/rata-linjens-ekvation',
@@ -314,6 +320,8 @@ export const sequences: Record<string, string[]> = {
     'omlasning-2a/statistik/normalfordelning',
     'omlasning-2a/statistik/redo-att-tenta',
     'omlasning-2a/del-2/generalrepetition',
+    'omlasning-2a/del-2/ovningsprov-1',
+    'omlasning-2a/del-2/ovningsprov-2',
   ],
 };
 

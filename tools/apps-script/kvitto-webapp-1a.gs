@@ -141,7 +141,7 @@ function byggSammanstallning() {
   skrivUppfoljningFlik_(ss, data, senast, tenta);
   sakerstallMentorFlik_(ss);
   sakerstallKlasslistaFlik_(ss);
-  skrivUtskickFlik_(ss, data, senast, tenta); // färdiga mejl till elev + mentor
+  ufKor_(ss, ufIndata_(data, senast, tenta)); // uppfoljning.gs: Utskick + Inställningar (fångar egna fel)
   props.setProperty(PROP_UPPD, new Date().toISOString());
 }
 
@@ -563,16 +563,18 @@ function sattAutomatiskEpost() {
   if (fel.length) Logger.log('FEL: ' + fel.join(' | '));
 }
 
-// ───────── UTSKICK-KONFIG (fyll i kopia + stödtid; se Utskick-fliken) ─────────
-var UTSKICK = {
+// ───────── UPPFÖLJNING: indata till uppfoljning.gs (Simons beslut 2026-11-30) ─────────
+/** Utskick-motorn (elev-, mentors- och EHT-mejl) bor i den gemensamma filen uppfoljning.gs,
+ *  som ligger som egen skriptfil i projektet. Här beskrivs bara kursen. Adresser
+ *  (kopia, EHT) står i master-arkets flik Inställningar, aldrig i koden. */
+var UF_MA1 = {
   kurs: 'Ma1a',
-  // Gmail öppnas i kontot som skriptet körs som (Simons) — ingen adress i det publika repot.
-  avsandareNamn: 'Simon',
-  kopia: '',     // Carins adress → hon får kopia på alla mejl. Tom = ingen kopia.
-  stodtid: '',   // t.ex. 'onsdagar 10:00 i sal 304'. Tom = "på stödtiden" utan tid.
+  kursText: 'omläsningskursen i Ma1a',
   sajt: 'https://dbgy-sodra-matte.github.io/dbgy-matte/omlasning-1a/',
-  anmalan: 'https://docs.google.com/forms/d/e/1FAIpQLSeuuvLFww1saooToRkggV3o7nZ6Ojud5fLuPVLPzuSht1bIDg/viewform',
-  sidor: {  // checkpointens namn → lektionssidan (genererat ur sajten 2026-10-12)
+  anmalan: 'https://docs.google.com/forms/d/e/1FAIpQLSeuuvLFww1saooToRkggV3o7nZ6Ojud5fLuPVLPzuSht1bIDg/viewform'
+};
+/** Checkpointens namn → lektionssidan (genererat ur sajten 2026-10-12). */
+var UF_SIDOR = {  // checkpointens namn → lektionssidan (genererat ur sajten 2026-10-12)
     'Förenkling': { sokvag: 'algebra/forenkling', titel: 'Förenkling' },
     'Grundläggande ekvationer': { sokvag: 'algebra/grundlaggande-ekvationer', titel: 'Grundläggande ekvationer' },
     'Ekvation med x i båda led': { sokvag: 'algebra/ekvation-x-i-bada-led', titel: 'Ekvation med x i båda led' },
@@ -596,239 +598,27 @@ var UTSKICK = {
     'Exponentialekvationer': { sokvag: 'funktioner/exponentialekvationer', titel: 'Exponentialfunktioner' },
     'Exponentialekvationer 2': { sokvag: 'funktioner/exponentialekvationer-2', titel: 'Exponentialfunktioner 2' },
     'Exponentialekvationer från graf': { sokvag: 'funktioner/exponentialekvationer-fran-graf', titel: 'Exponentialfunktioner från graf' }
-  }
 };
 
-
-// ───────── UTSKICK: färdiga mejl till elev + mentor (Simons önskemål 2026-10-12) ─────────
-/** Utskick-fliken = trappans brevlåda OCH logg. Varje timme läggs en rad till när en
- *  elev når ett NYTT trappsteg (>14 / >28 / >42 dagar). Raden bär färdiga mejl som
- *  länkar: klick → Gmail öppnar ett ifyllt mejl i Simons skolkonto → granska → skicka.
- *  Skriptet skickar ALDRIG något och behöver ingen Gmail-behörighet.
- *
- *  Rader skrivs aldrig över (bocken "Skickat" och anteckningar får stå i fred).
- *  Nyckel = elev + trappsteg + senast aktiv: en elev som kommer tillbaka och sedan
- *  tystnar igen får nya mejl, men samma tystnad ger aldrig två. Bara mentorcellen
- *  fylls i i efterhand, om mentorn saknades när raden skapades. */
-var UTSKICK_FLIK = 'Utskick';
-var UTSKICK_SAKNAR_MENTOR = '⚠️ Lägg in mentor i fliken Mentorer';
-
-function skrivUtskickFlik_(ss, data, senast, tenta) {
-  var sheet = ss.getSheetByName(UTSKICK_FLIK);
-  var head = ['Skapad', 'Elev', 'Trappsteg', 'Senast aktiv', 'Läge', '✉️ Till eleven',
-              '✉️ Till mentorn', 'Skickat', 'Anteckning', 'nyckel'];
-  if (!sheet) {
-    sheet = ss.insertSheet(UTSKICK_FLIK);
-    sheet.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
-    sheet.getRange('A1').setNote(
-      'Nya rader kommer av sig själva när en elev når ett nytt trappsteg (14/28/42 dagar).\n' +
-      'Klicka "Öppna mejlet" → Gmail öppnar ett färdigt mejl → läs, justera, skicka → bocka Skickat.\n' +
-      'Raderna skrivs aldrig över: det här är också loggen över vad som skickats.');
-    sheet.setFrozenRows(1);
-    sheet.setColumnWidth(2, 220); sheet.setColumnWidth(5, 230);
-    sheet.setColumnWidth(6, 140); sheet.setColumnWidth(7, 200); sheet.setColumnWidth(9, 220);
-    sheet.hideColumns(head.length);
-  }
-
-  var namnAv = lasKlasslistaNamn_(ss);
-  var mentorAv = lasMentorer_(ss);
-
-  var finns = {};
-  var last = sheet.getLastRow();
-  if (last > 1) {
-    var befintliga = sheet.getRange(2, 1, last - 1, head.length).getValues();
-    for (var b = 0; b < befintliga.length; b++) {
-      finns[befintliga[b][9]] = true;
-      // Mentorn saknades när raden skapades men finns nu → fyll i länken i efterhand.
-      if (befintliga[b][6] === UTSKICK_SAKNAR_MENTOR) {
-        var em0 = ('' + befintliga[b][1]).toLowerCase();
-        if (mentorAv[em0] && senast[em0]) {
-          var u0 = utskickUnderlag_(em0, data, senast, tenta, namnAv);
-          sheet.getRange(b + 2, 7).setRichTextValue(lank_('Öppna mentorsmejlet',
-            mentorMejlUrl_(u0, mentorAv[em0], Number(('' + befintliga[b][2]).charAt(0)))));
-        }
-      }
-    }
-  }
-
-  var nya = [];
-  var nu = (new Date()).getTime();
-  var emails = Object.keys(data);
-  for (var e = 0; e < emails.length; e++) {
-    var email = emails[e];
-    var ms = senast[email];
-    if (!ms) continue;
-    var dagar = Math.floor((nu - ms) / 86400000);
-    if (dagar <= 14 || klarMedAllt_(tenta[email])) continue;  // samma urval som Uppföljning
-    var steg = dagar > 42 ? 3 : dagar > 28 ? 2 : 1;
-    var u = utskickUnderlag_(email, data, senast, tenta, namnAv);
-    var nyckel = email + '|' + steg + '|' + u.senastDatum;
-    if (finns[nyckel]) continue;
-    var stegText = steg === 3 ? '3 · EHT enligt rutin' : steg === 2 ? '2 · Mentor' : '1 · Elevmejl';
-    nya.push({
-      email: email, steg: steg, stegText: stegText, nyckel: nyckel, u: u,
-      mentor: steg >= 2 ? mentorAv[email] : null
-    });
-  }
-  if (!nya.length) return;
-
-  // Nyast överst: det osända ska inte behöva scrollas fram.
-  nya.sort(function (a, b) { return b.steg - a.steg; });
-  sheet.insertRowsAfter(1, nya.length);
-  var idag = Utilities.formatDate(new Date(), 'Europe/Stockholm', 'yyyy-MM-dd');
-  var vals = [], lankar = [];
-  for (var n = 0; n < nya.length; n++) {
-    var x = nya[n];
-    vals.push([idag, x.email, x.stegText, x.u.senastDatum, x.u.lage]);
-    var mentorCell = x.steg < 2 ? lank_('—', null)
-      : x.mentor ? lank_('Öppna mentorsmejlet', mentorMejlUrl_(x.u, x.mentor, x.steg))
-      : lank_(UTSKICK_SAKNAR_MENTOR, null);
-    lankar.push([lank_('Öppna elevmejlet', elevMejlUrl_(x.u)), mentorCell]);
-  }
-  sheet.getRange(2, 1, nya.length, 5).setValues(vals).setFontWeight('normal');
-  sheet.getRange(2, 6, nya.length, 2).setRichTextValues(lankar);
-  sheet.getRange(2, 8, nya.length, 1).insertCheckboxes();
-  var nycklar = [];
-  for (var k = 0; k < nya.length; k++) nycklar.push([nya[k].nyckel]);
-  sheet.getRange(2, 10, nya.length, 1).setValues(nycklar);
-}
-
-/** Allt som behövs för att skriva en elevs mejl: namn, var hen är, nästa steg. */
-function utskickUnderlag_(email, data, senast, tenta, namnAv) {
-  var tm = tenta[email] || {};
-  var klar = {}, storlek = {}, klaradeI = {};
-  for (var d = 0; d < DELMOMENT.length; d++) {
-    var dm = DELMOMENT[d];
-    var v = (data[email] || {})[dm.namn];
-    klar[dm.namn] = v != null && v >= TROSKEL;
-    storlek[dm.omrade] = (storlek[dm.omrade] || 0) + 1;
-    if (klar[dm.namn]) klaradeI[dm.omrade] = (klaradeI[dm.omrade] || 0) + 1;
-  }
-  var redo = [];
-  for (var o = 0; o < OMRADEN_ORDNING.length; o++) {
-    var omr = OMRADEN_ORDNING[o];
-    if (!tm[omr] && (klaradeI[omr] || 0) === storlek[omr]) redo.push(omr);
-  }
-  // Nästa steg = första oklarade delmomentet i kursordning, i ett område som inte är avtentat.
-  var nasta = null;
-  for (var i = 0; i < DELMOMENT.length && !nasta; i++) {
-    if (!tm[DELMOMENT[i].omrade] && !klar[DELMOMENT[i].namn]) nasta = DELMOMENT[i];
-  }
-  var sida = nasta ? UTSKICK.sidor[nasta.namn] : null;
-  var namn = namnAv[email] || namnUrAdress_(email);
+function ufIndata_(data, senast, tenta) {
+  var anm = '';
+  try { anm = PropertiesService.getScriptProperties().getProperty('anmalanUrl') || ''; } catch (e) {}
+  var prov = '';
+  try { prov = hamtaTentaAv_().mening; } catch (e) {}
+  var dm = DELMOMENT.map(function (d) {
+    var s = UF_SIDOR[d.namn];
+    return { omrade: d.omrade, namn: d.namn, titel: s ? s.titel : d.namn, url: UF_MA1.sajt + (s ? s.sokvag + '/' : '') };
+  });
+  var mal = OMRADEN_ORDNING.map(function (o) {
+    return { namn: o, omraden: [o], datum: [], repUrl: UF_MA1.sajt + o.toLowerCase() + '/redo-att-tenta/' };
+  });
+  var elever = {};
+  for (var e in data) elever[e] = { poang: data[e], senastMs: senast[e] || null, klaradeMal: tenta[e] || {} };
   return {
-    email: email,
-    fornamn: namn.split(' ')[0],
-    namn: namn,
-    senastDatum: Utilities.formatDate(new Date(senast[email]), 'Europe/Stockholm', 'yyyy-MM-dd'),
-    senastText: datumText_(new Date(senast[email])),
-    redo: redo,
-    nasta: nasta ? {
-      omrade: nasta.omrade,
-      klarade: klaradeI[nasta.omrade] || 0,
-      av: storlek[nasta.omrade],
-      titel: sida ? sida.titel : nasta.namn,
-      url: UTSKICK.sajt + (sida ? sida.sokvag + '/' : '')
-    } : null,
-    lage: redo.length ? '🎯 Redo för prov: ' + redo.join(', ')
-      : nasta ? 'Nästa: ' + nasta.omrade + ' · ' + (sida ? sida.titel : nasta.namn) : ''
+    kurs: UF_MA1.kurs, kursText: UF_MA1.kursText, modell: 'mastery', troskel: TROSKEL,
+    kvittoUrl: UF_MA1.sajt + 'mitt-kvitto/', anmalanUrl: anm || UF_MA1.anmalan, provInfo: prov,
+    delmoment: dm, mal: mal, elever: elever
   };
-}
-
-function elevMejlUrl_(u) {
-  var t = 'Hej ' + u.fornamn + '!\n\n' +
-    'Jag ser att det var ett tag sedan du jobbade i omläsningskursen i ' + UTSKICK.kurs +
-    ' – senast ' + u.senastText + '. Det är helt okej, och det är lätt att komma tillbaka: ' +
-    'allt du har klarat ligger kvar, och du fortsätter precis där du slutade.\n\n';
-  if (u.redo.length) {
-    t += 'Du har faktiskt klarat alla delmoment i ' + listaText_(u.redo) + ' och kan skriva provet. ' +
-      'Proven går onsdagar 13:45 i sal 304. Anmäl dig senast tisdagen innan kl. 12 här:\n' +
-      UTSKICK.anmalan + '\n\nVill du hellre att jag bokar en plats åt dig? Svara bara "ja".\n\n';
-  } else if (u.nasta) {
-    t += 'Du har klarat ' + u.nasta.klarade + ' av ' + u.nasta.av + ' delmoment i ' + u.nasta.omrade +
-      '. Nästa steg är ' + u.nasta.titel + ':\n' + u.nasta.url + '\n' +
-      'Börja med kom-igång-frågorna högst upp på sidan – det tar ungefär en kvart.\n\n';
-  }
-  t += 'Hela din status ser du i ditt kvitto: ' + UTSKICK.sajt + 'mitt-kvitto/\n\n' +
-    'Svara gärna på det här mejlet med en siffra, så vet jag hur jag kan hjälpa dig:\n' +
-    '1 – Jag kör igång själv igen\n' +
-    '2 – Jag vill ha hjälp på stödtiden' + (UTSKICK.stodtid ? ' (' + UTSKICK.stodtid + ')' : '') + '\n' +
-    '3 – Något annat strular (jag kommer inte in, vet inte var jag ska börja …)\n\n' +
-    'Vänliga hälsningar\n' + UTSKICK.avsandareNamn;
-  return gmailUrl_(u.email, 'Matten – vi plockar upp där du slutade', t);
-}
-
-function mentorMejlUrl_(u, mentor, steg) {
-  var t = 'Hej ' + (mentor.namn ? mentor.namn.split(' ')[0] : '') + '!\n\n' +
-    u.namn + ' läser omläsningskursen i ' + UTSKICK.kurs + ' men har inte jobbat i kursen sedan ' +
-    u.senastText + '. Hen har fått ett mejl från mig med ett konkret nästa steg.\n\n' +
-    'Kan du ta upp det vid nästa mentorssamtal? Två frågor räcker: "Vad har hindrat dig?" och ' +
-    '"När blir ditt nästa mattepass?" Hjälp gärna eleven att bestämma en dag.\n\n' +
-    'Kursen ligger på webben och eleven fortsätter där hen slutade. ' +
-    (steg >= 3 ? 'Eftersom det nu gått över sex veckor lyfter jag det också till EHT enligt skolans rutin. ' : '') +
-    'Hör av dig om du ser något jag borde veta.\n\n' +
-    'Tack!\n' + UTSKICK.avsandareNamn;
-  return gmailUrl_(mentor.epost, u.namn + ' i matteomläsningen – kan du ta ett snack?', t);
-}
-
-/** Gmails skrivfönster med allt ifyllt, i avsändarens konto (authuser). Inget skickas. */
-function gmailUrl_(till, amne, text) {
-  var avs = '';
-  try { avs = Session.getEffectiveUser().getEmail() || ''; } catch (e) { avs = ''; }
-  return 'https://mail.google.com/mail/?' + (avs ? 'authuser=' + encodeURIComponent(avs) + '&' : '') +
-    'view=cm&fs=1&to=' + encodeURIComponent(till) +
-    (UTSKICK.kopia ? '&cc=' + encodeURIComponent(UTSKICK.kopia) : '') +
-    '&su=' + encodeURIComponent(amne) + '&body=' + encodeURIComponent(text);
-}
-
-function lank_(text, url) {
-  var b = SpreadsheetApp.newRichTextValue().setText(text);
-  if (url) b = b.setLinkUrl(url);
-  return b.build();
-}
-
-/** Klasslista kol B (namn) om ifylld — annars gissas namnet ur adressen. */
-function lasKlasslistaNamn_(ss) {
-  var ut = {};
-  var sh = ss.getSheetByName('Klasslista');
-  if (!sh || sh.getLastRow() < 2) return ut;
-  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues();
-  for (var i = 0; i < v.length; i++) {
-    var a = ('' + v[i][0]).trim().toLowerCase(), n = ('' + v[i][1]).trim();
-    if (!a || !n) continue;
-    ut[a.indexOf('@') < 0 ? a + '@ga.dbgy.se' : a] = n;
-  }
-  return ut;
-}
-
-function lasMentorer_(ss) {
-  var ut = {};
-  var sh = ss.getSheetByName('Mentorer');
-  if (!sh || sh.getLastRow() < 2) return ut;
-  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
-  for (var i = 0; i < v.length; i++) {
-    var elev = ('' + v[i][0]).trim().toLowerCase(), ep = ('' + v[i][2]).trim();
-    if (elev && ep) ut[elev] = { namn: ('' + v[i][1]).trim(), epost: ep };
-  }
-  return ut;
-}
-
-/** fornamn.efternamn@… → "Fornamn Efternamn". Utan å/ä/ö — fyll i Klasslistan för rätt namn. */
-function namnUrAdress_(email) {
-  return email.split('@')[0].split(/[._]/).filter(function (s) { return s && !/^\d+$/.test(s); })
-    .map(function (s) { return s.charAt(0).toUpperCase() + s.slice(1); }).join(' ') || 'du';
-}
-
-function datumText_(d) {
-  var m = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti',
-           'september', 'oktober', 'november', 'december'];
-  var dag = Number(Utilities.formatDate(d, 'Europe/Stockholm', 'd'));
-  var man = Number(Utilities.formatDate(d, 'Europe/Stockholm', 'M'));
-  return dag + ' ' + m[man - 1];
-}
-
-function listaText_(a) {
-  return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' och ' + a[a.length - 1];
 }
 
 // ───────── KVITTO (doGet) ─────────
@@ -925,7 +715,11 @@ function byggKvittoHtml(email, data) {
     var o = data.omraden[i];
     for (var j = 0; j < o.delmoment.length; j++) {
       if (!o.delmoment[j].klarad) {
-        nastaSteg = 'Nästa: <strong>' + esc(o.delmoment[j].namn) + '</strong> (' + esc(o.titel) + ')';
+        var sid = UF_SIDOR[o.delmoment[j].namn];
+        nastaSteg = 'Nästa: ' + (sid
+          ? '<a style="color:#fff;text-decoration:underline;font-weight:700" target="_blank" rel="noopener" href="' +
+            UF_MA1.sajt + sid.sokvag + '/">' + esc(sid.titel) + ' →</a>'
+          : '<strong>' + esc(o.delmoment[j].namn) + '</strong>') + ' (' + esc(o.titel) + ')';
         break outer;
       }
     }
@@ -955,7 +749,9 @@ function byggKvittoHtml(email, data) {
   }).join('');
 
   var banner = data.harData ? ''
-    : '<p class="info">Inga resultat än — gör en checkpoint längst ner på ett delmoment, så dyker dina framsteg upp här.</p>';
+    : '<p class="info">Inga resultat än. Gör en checkpoint längst ner på ett delmoment, så dyker dina framsteg upp här.<br>' +
+      '<strong>Gjort en checkpoint men inget syns?</strong> Det tar upp till en timme. Var du inloggad med ditt skolkonto (@ga.dbgy.se) ' +
+      'när du svarade? Annars: gör om checkpointen inloggad med skolkontot.</p>';
 
   var uppd = data.uppdaterad ? '<p class="foot">Uppdateras varje timme. Senast: ' + esc(formatTid(data.uppdaterad)) + '</p>'
     : '<p class="foot">Bara du och din lärare ser det här. Uppdateras varje timme.</p>';

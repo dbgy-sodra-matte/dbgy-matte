@@ -42,7 +42,7 @@ how_to:
   - Börja med kom-igång-frågorna, de repeterar förra delmomentet
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## Ekvationen står redan i faktorform
@@ -140,15 +140,15 @@ exercises:
 
         > Delar du båda leden med x tappar du lösningen x = 0.
 
-    - equation: "Lös ekvationen: x² − 9x = 0"
+    - equation: "Lös ekvationen: x² − 18x = 0"
       hint1: "Bryt ut x ur båda termerna. Minustecknet följer med in i parentesen."
-      hint2: "x(x − 9) = 0."
-      answer: ["x = 0 och x = 9", "0 och 9", "0, 9"]
+      hint2: "x(x − 18) = 0."
+      answer: ["x = 0 och x = 18", "0 och 18", "0, 18"]
       solution: |
-        x² − 9x = 0
-        x(x − 9) = 0
+        x² − 18x = 0
+        x(x − 18) = 0
 
-        **x = 0 och x = 9**
+        **x = 0 och x = 18**
 
     - equation: "Lös ekvationen: (x − 5)(2x + 6) = 0"
       hint1: "Andra faktorn har en siffra framför x. Lös den som en vanlig ekvation."
@@ -195,7 +195,7 @@ Ekvationer där **alla termer innehåller x** går att faktorisera direkt:
 
 `x² + 6x = 0` → `x(x + 6) = 0` → `x = 0` eller `x = −6`
 
-`x² − 9x = 0` → `x(x − 9) = 0` → `x = 0` eller `x = 9`
+`x² − 18x = 0` → `x(x − 18) = 0` → `x = 0` eller `x = 18`
 
 ## Den bortglömda lösningen
 

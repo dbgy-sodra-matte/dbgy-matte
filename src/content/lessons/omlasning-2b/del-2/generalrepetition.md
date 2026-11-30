@@ -5,7 +5,7 @@ course: omlasning-2b
 moment: del-2
 moment_title: "Del 2 — generalrepetition"
 lesson_number: 1
-lesson_total: 1
+lesson_total: 3
 
 success_criteria:
   - Klara blandade uppgifter från ALLA tre områdena i Del 2 utan ledtrådar
@@ -136,6 +136,8 @@ exercises:
 
 prev: geometri/redo-att-tenta
 prev_lesson_title: "Redo att tenta? — Geometri"
+next: del-2/ovningsprov-1
+next_lesson_title: "Övningsprov 1 — Del 2"
 ---
 
 ## Sista steget före Del 2

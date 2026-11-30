@@ -48,40 +48,41 @@ var KONFIG = {
     sheetNamn: 'DBGY Matte — Prövning Ma2a data',
     basUrl: 'https://dbgy-sodra-matte.github.io/dbgy-matte/omlasning-2a/',
     omraden: ['Andragradare', 'Ekvationssystem', 'Potenser', 'Statistik'],
-    // `vecka` = provtillfällena i klartext. Källan är provdatumMa2 i src/site.config.ts;
-    // ändras datumen där måste de ändras här och webbappen deployas om för hand.
+    // `datum` = provtillfällena (ISO). Källan är provdatumMa2 i src/site.config.ts — ändras de
+    // där måste de ändras här också (tools-granskning/ufkoll.js larmar om de glidit isär).
+    // `vecka` är reservtexten; i drift räknas texten fram ur `datum` och passerade datum faller bort.
     deltentor: [
-      { namn: 'Del 1', vecka: '21 okt, 17 feb eller 24 mar', omraden: ['Andragradare'] },
-      { namn: 'Del 2', vecka: '16 dec, 7 apr eller 5 maj', omraden: ['Ekvationssystem', 'Potenser', 'Statistik'] },
+      { namn: 'Del 1', datum: ['2026-10-21', '2027-02-17', '2027-03-24'], vecka: '21 okt, 17 feb eller 24 mar', omraden: ['Andragradare'] },
+      { namn: 'Del 2', datum: ['2026-12-16', '2027-04-07', '2027-05-05'], vecka: '16 dec, 7 apr eller 5 maj', omraden: ['Ekvationssystem', 'Potenser', 'Statistik'] },
     ],
     delmoment: [
       // Andragradare (9) — Del 1
-      { omrade: 'Andragradare', namn: 'Enkla andragradsekvationer', kort: 'Enkla ekv', formId: '1lEXYCrTi8egI0aNdLlUiUIBW9e-FcSeDEALNgvJSvz8' },
-      { omrade: 'Andragradare', namn: 'Nollproduktmetoden', kort: 'Nollprod.', formId: '1S1bhsFrV0L6oOP6j5YjnatfIWvpN9CuKnZWoCqxOZP4' },
-      { omrade: 'Andragradare', namn: 'Pythagoras sats och koordinatgeometri', kort: 'Pythagoras', formId: '1uGXklkSlNe4UwUI7RqTfMig9LFd1yoB_hn4grLUEvCk' },
-      { omrade: 'Andragradare', namn: 'Parentesmultiplikation', kort: 'Parentes', formId: '1bRRkr_NBz3Ag1w6iMPXmwFHxCPmQb2UrJCbGFoc17Tg' },
-      { omrade: 'Andragradare', namn: 'Kvadreringsreglerna och konjugatregeln', kort: 'Kvadr./konj.', formId: '1h-IMN7ke9dmk4-bm9Pg-BeUI2PfKBbgp-BL1IZq67lc' },
-      { omrade: 'Andragradare', namn: 'pq-formeln', kort: 'pq', formId: '1NySxmrOrsMW_aNAJYl_a8AkgdVg1WqbE0AS0cgNR8RU' },
-      { omrade: 'Andragradare', namn: 'Andragradsfunktioner grafiskt', kort: 'Grafiskt', formId: '1dKpD6Khf1Um7N11wPSFgCOcsFvZglokTvy1_AdDfyMU' },
-      { omrade: 'Andragradare', namn: 'Andragradsfunktioner algebraiskt', kort: 'Algebraiskt', formId: '1hFNlZWFqgshi4dJ0cbxOynuoj_Xk7BYdsFvMozweQ4Y' },
-      { omrade: 'Andragradare', namn: 'Andragradsfunktioner problemlösning', kort: 'Problemlösn.', formId: '1oyygDVGHTDWF26js5VosECPnraTNCS8lbOTH8yK_BOs' },
+      { omrade: 'Andragradare', namn: 'Enkla andragradsekvationer', kort: 'Enkla ekv', sida: 'andragradare/enkla-andragradsekvationer', formId: '1lEXYCrTi8egI0aNdLlUiUIBW9e-FcSeDEALNgvJSvz8' },
+      { omrade: 'Andragradare', namn: 'Nollproduktmetoden', kort: 'Nollprod.', sida: 'andragradare/nollproduktmetoden', formId: '1S1bhsFrV0L6oOP6j5YjnatfIWvpN9CuKnZWoCqxOZP4' },
+      { omrade: 'Andragradare', namn: 'Pythagoras sats och koordinatgeometri', kort: 'Pythagoras', sida: 'andragradare/pythagoras-och-koordinatgeometri', formId: '1uGXklkSlNe4UwUI7RqTfMig9LFd1yoB_hn4grLUEvCk' },
+      { omrade: 'Andragradare', namn: 'Parentesmultiplikation', kort: 'Parentes', sida: 'andragradare/parentesmultiplikation', formId: '1bRRkr_NBz3Ag1w6iMPXmwFHxCPmQb2UrJCbGFoc17Tg' },
+      { omrade: 'Andragradare', namn: 'Kvadreringsreglerna och konjugatregeln', kort: 'Kvadr./konj.', sida: 'andragradare/kvadrerings-och-konjugatregeln', formId: '1h-IMN7ke9dmk4-bm9Pg-BeUI2PfKBbgp-BL1IZq67lc' },
+      { omrade: 'Andragradare', namn: 'pq-formeln', kort: 'pq', sida: 'andragradare/pq-formeln', formId: '1NySxmrOrsMW_aNAJYl_a8AkgdVg1WqbE0AS0cgNR8RU' },
+      { omrade: 'Andragradare', namn: 'Andragradsfunktioner grafiskt', kort: 'Grafiskt', sida: 'andragradare/andragradsfunktioner-grafiskt', formId: '1dKpD6Khf1Um7N11wPSFgCOcsFvZglokTvy1_AdDfyMU' },
+      { omrade: 'Andragradare', namn: 'Andragradsfunktioner algebraiskt', kort: 'Algebraiskt', sida: 'andragradare/andragradsfunktioner-algebraiskt', formId: '1hFNlZWFqgshi4dJ0cbxOynuoj_Xk7BYdsFvMozweQ4Y' },
+      { omrade: 'Andragradare', namn: 'Andragradsfunktioner problemlösning', kort: 'Problemlösn.', sida: 'andragradare/andragradsfunktioner-problemlosning', formId: '1oyygDVGHTDWF26js5VosECPnraTNCS8lbOTH8yK_BOs' },
       // Ekvationssystem (7) — Del 2
-      { omrade: 'Ekvationssystem', namn: 'Funktionsbegreppet f(x)', kort: 'f(x)', formId: '1hp-vzUHinXy56tDazvnpMWpe7l4mONjNAtRsa5p9axo' },
-      { omrade: 'Ekvationssystem', namn: 'Räta linjens ekvation', kort: 'Räta linjen', formId: '1QkTEgs01ptxQq8dd9MbzFhfyU1i_IFLeEfbpRD3eu3o' },
-      { omrade: 'Ekvationssystem', namn: 'Räta linjens ekvation algebraiskt', kort: 'Linjen alg.', formId: '1bYRr5w_7zO4r7oyQ-78LCnaLY6Eu0iyEACELvfIT8lw' },
-      { omrade: 'Ekvationssystem', namn: 'Grafisk lösning av ekvationssystem', kort: 'Grafisk lösn.', formId: '1SNBzkktFJxhczPzWORHuUvFoSeI6sO1-mw9yijGKQwk' },
-      { omrade: 'Ekvationssystem', namn: 'Substitutionsmetoden', kort: 'Substitution', formId: '1UxLFAsNAW3QKbWAHpa0GcXLkR_zRpGwfdGSB-B6s-jQ' },
-      { omrade: 'Ekvationssystem', namn: 'Additionsmetoden', kort: 'Addition', formId: '1VBdIhpdLhzdiHI8w57Hwkvxo4M8WkHo8XXFSkWXNuxc' },
-      { omrade: 'Ekvationssystem', namn: 'Problemlösning med ekvationssystem', kort: 'Problemlösn.', formId: '1K00fli2RkWUJrJA4t1mpYXy1QaimyLz3221sZY7ISxY' },
+      { omrade: 'Ekvationssystem', namn: 'Funktionsbegreppet f(x)', kort: 'f(x)', sida: 'ekvationssystem/funktionsbegreppet-fx', formId: '1hp-vzUHinXy56tDazvnpMWpe7l4mONjNAtRsa5p9axo' },
+      { omrade: 'Ekvationssystem', namn: 'Räta linjens ekvation', kort: 'Räta linjen', sida: 'ekvationssystem/rata-linjens-ekvation', formId: '1QkTEgs01ptxQq8dd9MbzFhfyU1i_IFLeEfbpRD3eu3o' },
+      { omrade: 'Ekvationssystem', namn: 'Räta linjens ekvation algebraiskt', kort: 'Linjen alg.', sida: 'ekvationssystem/rata-linjens-ekvation-algebraiskt', formId: '1bYRr5w_7zO4r7oyQ-78LCnaLY6Eu0iyEACELvfIT8lw' },
+      { omrade: 'Ekvationssystem', namn: 'Grafisk lösning av ekvationssystem', kort: 'Grafisk lösn.', sida: 'ekvationssystem/grafisk-losning-av-ekvationssystem', formId: '1SNBzkktFJxhczPzWORHuUvFoSeI6sO1-mw9yijGKQwk' },
+      { omrade: 'Ekvationssystem', namn: 'Substitutionsmetoden', kort: 'Substitution', sida: 'ekvationssystem/substitutionsmetoden', formId: '1UxLFAsNAW3QKbWAHpa0GcXLkR_zRpGwfdGSB-B6s-jQ' },
+      { omrade: 'Ekvationssystem', namn: 'Additionsmetoden', kort: 'Addition', sida: 'ekvationssystem/additionsmetoden', formId: '1VBdIhpdLhzdiHI8w57Hwkvxo4M8WkHo8XXFSkWXNuxc' },
+      { omrade: 'Ekvationssystem', namn: 'Problemlösning med ekvationssystem', kort: 'Problemlösn.', sida: 'ekvationssystem/problemlosning-ekvationssystem', formId: '1K00fli2RkWUJrJA4t1mpYXy1QaimyLz3221sZY7ISxY' },
       // Potenser (4) — Del 2
-      { omrade: 'Potenser', namn: 'Potenslagar', kort: 'Potenslagar', formId: '1cUY-uxMzI0KyQsxP537gsPWfhxYcGcOCOKIYFTNrdEs' },
-      { omrade: 'Potenser', namn: 'Potensekvationer', kort: 'Potensekv.', formId: '1lvwXP_V6uoTv4F7SAdxhJYx5I8YItTIBYNW420l8r8Y' },
-      { omrade: 'Potenser', namn: 'Exponentialfunktioner', kort: 'Exp.funk.', formId: '1vSJm-F3dritpCEix8WxX3QaSwRKZ36go29EIwg4ERpU' },
-      { omrade: 'Potenser', namn: 'Exponentialekvationer', kort: 'Exp.ekv.', formId: '1UNyK0cdVRVo50b6qKAyya-B5Q8gvCDR7q3sWPveVe5w' },
+      { omrade: 'Potenser', namn: 'Potenslagar', kort: 'Potenslagar', sida: 'potenser/potenslagar', formId: '1cUY-uxMzI0KyQsxP537gsPWfhxYcGcOCOKIYFTNrdEs' },
+      { omrade: 'Potenser', namn: 'Potensekvationer', kort: 'Potensekv.', sida: 'potenser/potensekvationer', formId: '1lvwXP_V6uoTv4F7SAdxhJYx5I8YItTIBYNW420l8r8Y' },
+      { omrade: 'Potenser', namn: 'Exponentialfunktioner', kort: 'Exp.funk.', sida: 'potenser/exponentialfunktioner', formId: '1vSJm-F3dritpCEix8WxX3QaSwRKZ36go29EIwg4ERpU' },
+      { omrade: 'Potenser', namn: 'Exponentialekvationer', kort: 'Exp.ekv.', sida: 'potenser/exponentialekvationer', formId: '1UNyK0cdVRVo50b6qKAyya-B5Q8gvCDR7q3sWPveVe5w' },
       // Statistik (3) — Del 2
-      { omrade: 'Statistik', namn: 'Lägesmått', kort: 'Lägesmått', formId: '1xo4LELR5TVJwdfaJwk7bunKCsQoEDAF-Wb3bAJessz4' },
-      { omrade: 'Statistik', namn: 'Spridningsmått och lådagram', kort: 'Spridning', formId: '1II4GcWb2diFC_pqWfJco0Y9BGUczeFQilfYdGWmNBHc' },
-      { omrade: 'Statistik', namn: 'Normalfördelning', kort: 'Normalförd.', formId: '1DhVk4HSrcy29K2BA1Mf-RFz1_zj0wxN8zGIcqVweueE' },
+      { omrade: 'Statistik', namn: 'Lägesmått', kort: 'Lägesmått', sida: 'statistik/lagesmatt', formId: '1xo4LELR5TVJwdfaJwk7bunKCsQoEDAF-Wb3bAJessz4' },
+      { omrade: 'Statistik', namn: 'Spridningsmått och lådagram', kort: 'Spridning', sida: 'statistik/spridningsmatt-och-ladagram', formId: '1II4GcWb2diFC_pqWfJco0Y9BGUczeFQilfYdGWmNBHc' },
+      { omrade: 'Statistik', namn: 'Normalfördelning', kort: 'Normalförd.', sida: 'statistik/normalfordelning', formId: '1DhVk4HSrcy29K2BA1Mf-RFz1_zj0wxN8zGIcqVweueE' },
     ],
   },
   '2b': {
@@ -90,44 +91,44 @@ var KONFIG = {
     basUrl: 'https://dbgy-sodra-matte.github.io/dbgy-matte/omlasning-2b/',
     omraden: ['Ekvationssystem', 'Andragradare', 'Logaritmer', 'Statistik', 'Geometri'],
     deltentor: [
-      { namn: 'Del 1', vecka: '21 okt, 17 feb eller 24 mar', omraden: ['Ekvationssystem', 'Andragradare'] },
-      { namn: 'Del 2', vecka: '16 dec, 7 apr eller 5 maj', omraden: ['Logaritmer', 'Statistik', 'Geometri'] },
+      { namn: 'Del 1', datum: ['2026-10-21', '2027-02-17', '2027-03-24'], vecka: '21 okt, 17 feb eller 24 mar', omraden: ['Ekvationssystem', 'Andragradare'] },
+      { namn: 'Del 2', datum: ['2026-12-16', '2027-04-07', '2027-05-05'], vecka: '16 dec, 7 apr eller 5 maj', omraden: ['Logaritmer', 'Statistik', 'Geometri'] },
     ],
     delmoment: [
       // Ekvationssystem (6) — Del 1
-      { omrade: 'Ekvationssystem', namn: 'Funktionsbegreppet f(x)', kort: 'f(x)', formId: '1dsdh3O5sC1IfT8hMyZQfcY6A14ZzWIVcwdewuCUKl3U' },
-      { omrade: 'Ekvationssystem', namn: 'Räta linjens ekvation', kort: 'Räta linjen', formId: '19b3s0zj4E-aMGF_9QjE2qrMdpJL6cMuxMNmrGhommx0' },
-      { omrade: 'Ekvationssystem', namn: 'Vad är ett ekvationssystem?', kort: 'Ekv.system', formId: '1Ii-UiyhEL97QEkigzlj1rl8oiIyH7ONjE9rDFfu-Sl8' },
-      { omrade: 'Ekvationssystem', namn: 'Substitutionsmetoden', kort: 'Substitution', formId: '1qe8yetPRtl6QSklXdKy72k3kUEw6WO3JaJmPYHgor6I' },
-      { omrade: 'Ekvationssystem', namn: 'Additionsmetoden', kort: 'Addition', formId: '17XWNnDGd-5nkaLa8LY4hFqTHt1QeHpJVHO7Lwtnizd0' },
-      { omrade: 'Ekvationssystem', namn: 'Problemlösning med ekvationssystem', kort: 'Problemlösn.', formId: '1YvVpSeI3p34AIEC8PLfRV_vPs_yeb_ZDijgqN3iKZTg' },
+      { omrade: 'Ekvationssystem', namn: 'Funktionsbegreppet f(x)', kort: 'f(x)', sida: 'ekvationssystem/funktionsbegreppet-fx', formId: '1dsdh3O5sC1IfT8hMyZQfcY6A14ZzWIVcwdewuCUKl3U' },
+      { omrade: 'Ekvationssystem', namn: 'Räta linjens ekvation', kort: 'Räta linjen', sida: 'ekvationssystem/rata-linjens-ekvation', formId: '19b3s0zj4E-aMGF_9QjE2qrMdpJL6cMuxMNmrGhommx0' },
+      { omrade: 'Ekvationssystem', namn: 'Vad är ett ekvationssystem?', kort: 'Ekv.system', sida: 'ekvationssystem/vad-ar-ett-ekvationssystem', formId: '1Ii-UiyhEL97QEkigzlj1rl8oiIyH7ONjE9rDFfu-Sl8' },
+      { omrade: 'Ekvationssystem', namn: 'Substitutionsmetoden', kort: 'Substitution', sida: 'ekvationssystem/substitutionsmetoden', formId: '1qe8yetPRtl6QSklXdKy72k3kUEw6WO3JaJmPYHgor6I' },
+      { omrade: 'Ekvationssystem', namn: 'Additionsmetoden', kort: 'Addition', sida: 'ekvationssystem/additionsmetoden', formId: '17XWNnDGd-5nkaLa8LY4hFqTHt1QeHpJVHO7Lwtnizd0' },
+      { omrade: 'Ekvationssystem', namn: 'Problemlösning med ekvationssystem', kort: 'Problemlösn.', sida: 'ekvationssystem/problemlosning-ekvationssystem', formId: '1YvVpSeI3p34AIEC8PLfRV_vPs_yeb_ZDijgqN3iKZTg' },
       // Andragradare (9) — Del 1
-      { omrade: 'Andragradare', namn: 'Parentesmultiplikation', kort: 'Parentes', formId: '1DVOZ9xanywzJSZH9tNh6yEPeF0s3OoAmQADhV_2zAr8' },
-      { omrade: 'Andragradare', namn: 'Kvadreringsreglerna', kort: 'Kvadrering', formId: '1SseByftrDSDXqC0PoKhdfos7fsPmfMBYQ8PXXzvHg3g' },
-      { omrade: 'Andragradare', namn: 'Konjugatregeln', kort: 'Konjugat', formId: '1vOZWqGz4d9EBXqwmzW8z0ij0nwur6Hq5b904Gv-qXBQ' },
-      { omrade: 'Andragradare', namn: 'Enkla andragradsekvationer', kort: 'Enkla ekv', formId: '18M-Ba0yFoRuTWac8fSgHrnVktnsjdp9ZGzIgUHRKEQs' },
-      { omrade: 'Andragradare', namn: 'Nollproduktmetoden', kort: 'Nollprod.', formId: '1eSfvgVPtHTlPx81CurzG6f7YkzXnrt1SyfcGKYMWPhU' },
-      { omrade: 'Andragradare', namn: 'pq-formeln', kort: 'pq', formId: '1wPUF8Q_qC7EmPcR7zcghRELWXhuBscNqn1iKhjZVQaU' },
-      { omrade: 'Andragradare', namn: 'Andragradsfunktioner grafiskt', kort: 'Grafiskt', formId: '1chEd89TK0Oqc8hIIy1iLvZ8qseU71JHme24PD_5DuRs' },
-      { omrade: 'Andragradare', namn: 'Andragradsfunktioner algebraiskt', kort: 'Algebraiskt', formId: '1JmP8Km65pR2HnatlYeYIcOS61LHiHs3E8t6uuyYNrI4' },
-      { omrade: 'Andragradare', namn: 'Implikation och ekvivalens', kort: 'Implik./ekv.', formId: '1uE9ooc67qlc9hcSyB3XXfAVtodeRM_VHDGWlxACEDjU' },
+      { omrade: 'Andragradare', namn: 'Parentesmultiplikation', kort: 'Parentes', sida: 'andragradare/parentesmultiplikation', formId: '1DVOZ9xanywzJSZH9tNh6yEPeF0s3OoAmQADhV_2zAr8' },
+      { omrade: 'Andragradare', namn: 'Kvadreringsreglerna', kort: 'Kvadrering', sida: 'andragradare/kvadreringsreglerna', formId: '1SseByftrDSDXqC0PoKhdfos7fsPmfMBYQ8PXXzvHg3g' },
+      { omrade: 'Andragradare', namn: 'Konjugatregeln', kort: 'Konjugat', sida: 'andragradare/konjugatregeln', formId: '1vOZWqGz4d9EBXqwmzW8z0ij0nwur6Hq5b904Gv-qXBQ' },
+      { omrade: 'Andragradare', namn: 'Enkla andragradsekvationer', kort: 'Enkla ekv', sida: 'andragradare/enkla-andragradsekvationer', formId: '18M-Ba0yFoRuTWac8fSgHrnVktnsjdp9ZGzIgUHRKEQs' },
+      { omrade: 'Andragradare', namn: 'Nollproduktmetoden', kort: 'Nollprod.', sida: 'andragradare/nollproduktmetoden', formId: '1eSfvgVPtHTlPx81CurzG6f7YkzXnrt1SyfcGKYMWPhU' },
+      { omrade: 'Andragradare', namn: 'pq-formeln', kort: 'pq', sida: 'andragradare/pq-formeln', formId: '1wPUF8Q_qC7EmPcR7zcghRELWXhuBscNqn1iKhjZVQaU' },
+      { omrade: 'Andragradare', namn: 'Andragradsfunktioner grafiskt', kort: 'Grafiskt', sida: 'andragradare/andragradsfunktioner-grafiskt', formId: '1chEd89TK0Oqc8hIIy1iLvZ8qseU71JHme24PD_5DuRs' },
+      { omrade: 'Andragradare', namn: 'Andragradsfunktioner algebraiskt', kort: 'Algebraiskt', sida: 'andragradare/andragradsfunktioner-algebraiskt', formId: '1JmP8Km65pR2HnatlYeYIcOS61LHiHs3E8t6uuyYNrI4' },
+      { omrade: 'Andragradare', namn: 'Implikation och ekvivalens', kort: 'Implik./ekv.', sida: 'andragradare/implikation-och-ekvivalens', formId: '1uE9ooc67qlc9hcSyB3XXfAVtodeRM_VHDGWlxACEDjU' },
       // Logaritmer (4) — Del 2
-      { omrade: 'Logaritmer', namn: 'Potenslagar', kort: 'Potenslagar', formId: '1tGiuoUKZvt96Le2zh0yePDUNc_rZZBKNZ1iZKe2gK2s' },
-      { omrade: 'Logaritmer', namn: 'Exponentialfunktioner', kort: 'Exp.funk.', formId: '1euMpPDrVBZNwM6t56vsBIcQ8UvJ-0negW8cbSj1FDEY' },
-      { omrade: 'Logaritmer', namn: 'Tiologaritmer', kort: 'lg', formId: '1NHwn0t1v8jXE-nW__qNPjerMSbACQci6ODU8c4-8lZw' },
-      { omrade: 'Logaritmer', namn: 'Exponentialekvationer', kort: 'Exp.ekv.', formId: '1cVRjj1vXF_MSiKIbv7fTir9hWN6awg9vTnZbN9ol3oM' },
+      { omrade: 'Logaritmer', namn: 'Potenslagar', kort: 'Potenslagar', sida: 'logaritmer/potenslagar', formId: '1tGiuoUKZvt96Le2zh0yePDUNc_rZZBKNZ1iZKe2gK2s' },
+      { omrade: 'Logaritmer', namn: 'Exponentialfunktioner', kort: 'Exp.funk.', sida: 'logaritmer/exponentialfunktioner', formId: '1euMpPDrVBZNwM6t56vsBIcQ8UvJ-0negW8cbSj1FDEY' },
+      { omrade: 'Logaritmer', namn: 'Tiologaritmer', kort: 'lg', sida: 'logaritmer/tiologaritmer', formId: '1NHwn0t1v8jXE-nW__qNPjerMSbACQci6ODU8c4-8lZw' },
+      { omrade: 'Logaritmer', namn: 'Exponentialekvationer', kort: 'Exp.ekv.', sida: 'logaritmer/exponentialekvationer', formId: '1cVRjj1vXF_MSiKIbv7fTir9hWN6awg9vTnZbN9ol3oM' },
       // Statistik (4) — Del 2
-      { omrade: 'Statistik', namn: 'Lägesmått', kort: 'Lägesmått', formId: '1MYx-G9jFbhKIvtcZtLzHXESdx7d03lXNw2yAjCBVdvU' },
-      { omrade: 'Statistik', namn: 'Spridningsmått och lådagram', kort: 'Spridning', formId: '1o-f8mE9LBVYCCAMhDWK4q4V3LE44Tf9PW22wpk8stis' },
-      { omrade: 'Statistik', namn: 'Normalfördelning', kort: 'Normalförd.', formId: '1Tqs9OCB-h7b_F-yNYKmEYq56gQlsNZs7PI9qRKhDAt4' },
-      { omrade: 'Statistik', namn: 'Regression och korrelation', kort: 'Regression', formId: '1uGBNbh4qYxgnJoBPRPuWL16ASaANXwMBYYnmWKqlFn8' },
+      { omrade: 'Statistik', namn: 'Lägesmått', kort: 'Lägesmått', sida: 'statistik/lagesmatt', formId: '1MYx-G9jFbhKIvtcZtLzHXESdx7d03lXNw2yAjCBVdvU' },
+      { omrade: 'Statistik', namn: 'Spridningsmått och lådagram', kort: 'Spridning', sida: 'statistik/spridningsmatt-och-ladagram', formId: '1o-f8mE9LBVYCCAMhDWK4q4V3LE44Tf9PW22wpk8stis' },
+      { omrade: 'Statistik', namn: 'Normalfördelning', kort: 'Normalförd.', sida: 'statistik/normalfordelning', formId: '1Tqs9OCB-h7b_F-yNYKmEYq56gQlsNZs7PI9qRKhDAt4' },
+      { omrade: 'Statistik', namn: 'Regression och korrelation', kort: 'Regression', sida: 'statistik/regression-och-korrelation', formId: '1uGBNbh4qYxgnJoBPRPuWL16ASaANXwMBYYnmWKqlFn8' },
       // Geometri (6) — Del 2
-      { omrade: 'Geometri', namn: 'Vinklar', kort: 'Vinklar', formId: '1D9GGQ_H6PR8IF6z21yj6m3F8RKgLTWxOYs83L2qDR1g' },
-      { omrade: 'Geometri', namn: 'Likformighet', kort: 'Likformig.', formId: '1zk8fzPyFYbgh_MAU_VogoSbL2WHkiF5UVMDRmUAWuMs' },
-      { omrade: 'Geometri', namn: 'Topptriangel-, transversal- och bisektrissatsen', kort: 'Topptriangel', formId: '1PA3e--eqDzIbJAve4eljwBnWD8kKy2ju7fVzNZrNMcE' },
-      { omrade: 'Geometri', namn: 'Randvinkelsatsen', kort: 'Randvinkel', formId: '10Ns4iK84ZfIZu-msiOkNGrVx5E68sb4Is27kOyNC7GY' },
-      { omrade: 'Geometri', namn: 'Kordasatsen', kort: 'Korda', formId: '1ZsGeIMxEtEEDt1ZrNesiuYXLDnE6FX485UwUHmFuMjQ' },
-      { omrade: 'Geometri', namn: 'Koordinatgeometri', kort: 'Koord.geo.', formId: '1QXH7Msbc_5_aBqzvRmAraVcTS4bz05dwna35KU83r10' },
+      { omrade: 'Geometri', namn: 'Vinklar', kort: 'Vinklar', sida: 'geometri/vinklar', formId: '1D9GGQ_H6PR8IF6z21yj6m3F8RKgLTWxOYs83L2qDR1g' },
+      { omrade: 'Geometri', namn: 'Likformighet', kort: 'Likformig.', sida: 'geometri/likformighet', formId: '1zk8fzPyFYbgh_MAU_VogoSbL2WHkiF5UVMDRmUAWuMs' },
+      { omrade: 'Geometri', namn: 'Topptriangel-, transversal- och bisektrissatsen', kort: 'Topptriangel', sida: 'geometri/topptriangel-och-transversalsatsen', formId: '1PA3e--eqDzIbJAve4eljwBnWD8kKy2ju7fVzNZrNMcE' },
+      { omrade: 'Geometri', namn: 'Randvinkelsatsen', kort: 'Randvinkel', sida: 'geometri/randvinkelsatsen', formId: '10Ns4iK84ZfIZu-msiOkNGrVx5E68sb4Is27kOyNC7GY' },
+      { omrade: 'Geometri', namn: 'Kordasatsen', kort: 'Korda', sida: 'geometri/kordasatsen', formId: '1ZsGeIMxEtEEDt1ZrNesiuYXLDnE6FX485UwUHmFuMjQ' },
+      { omrade: 'Geometri', namn: 'Koordinatgeometri', kort: 'Koord.geo.', sida: 'geometri/koordinatgeometri', formId: '1QXH7Msbc_5_aBqzvRmAraVcTS4bz05dwna35KU83r10' },
     ],
   },
 };
@@ -139,7 +140,37 @@ function K_() {
 }
 function DELMOMENT_() { return K_().delmoment; }
 function OMRADEN_() { return K_().omraden; }
-function DELTENTOR_() { return K_().deltentor; }
+/** Deltentorna med `vecka` framräknad ur de datum som inte passerat än, t.ex. "16 dec, 7 apr eller 5 maj".
+ *  Förr stod texten hårdkodad, så kvittot visade "21 okt" långt efter att 21 okt passerat. */
+function DELTENTOR_() {
+  var idag = idagIso_();
+  return K_().deltentor.map(function (d) {
+    var kommande = (d.datum || []).filter(function (x) { return x >= idag; });
+    return { namn: d.namn, omraden: d.omraden, datum: d.datum || [], kommande: kommande,
+             vecka: kommande.length ? kortaDatum_(kommande) : (d.datum && d.datum.length ? 'inga fler tillfällen i år' : d.vecka) };
+  });
+}
+/** Dagens datum i Sverige. Utan Google (granskningsverktygen i node) duger UTC. */
+function idagIso_() {
+  try { return Utilities.formatDate(new Date(), 'Europe/Stockholm', 'yyyy-MM-dd'); }
+  catch (e) { return new Date().toISOString().slice(0, 10); }
+}
+var MANAD_KORT_ = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+/** ['2026-12-16','2027-04-07'] → "16 dec eller 7 apr" */
+function kortaDatum_(lista) {
+  var t = lista.map(function (x) { var p = x.split('-').map(Number); return p[2] + ' ' + MANAD_KORT_[p[1] - 1]; });
+  return t.length < 2 ? t.join('') : t.slice(0, -1).join(', ') + ' eller ' + t[t.length - 1];
+}
+/** "2026-12-16" → "ons 16 dec" */
+function provdagKort_(iso) {
+  var p = iso.split('-').map(Number);
+  return ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2] + ' ' + MANAD_KORT_[p[1] - 1];
+}
+function dagarTill_(iso) {
+  var idag = idagIso_().split('-').map(Number);
+  var p = iso.split('-').map(Number);
+  return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(idag[0], idag[1] - 1, idag[2])) / 86400000);
+}
 function DELTENTA_NAMN_() { return DELTENTOR_().map(function (d) { return d.namn; }); }
 
 // ═════════════════════ SETUP (kör en gång) ═════════════════════
@@ -232,6 +263,7 @@ function byggSammanstallning() {
   skrivFragorFlik_(ss, fragor);
   skrivUppfoljningFlik_(ss, data, senast, prov);
   sakerstallKlasslistaFlik_(ss);
+  ufKor_(ss, ufIndata_(data, senast, prov)); // uppfoljning.gs: Utskick + Inställningar (fångar egna fel)
   props.setProperty(PROP_UPPD, new Date().toISOString());
 }
 
@@ -470,6 +502,32 @@ function skrivFragorFlik_(ss, fragor) {
   sheet.getRange(1, 4, rows.length, 1).setWrap(true);
 }
 
+// ═════════════════════ UPPFÖLJNING: indata till uppfoljning.gs ═════════════════════
+
+/** Utskick-motorn (elev-, mentors- och EHT-mejl, planer inför proven) bor i den
+ *  gemensamma filen uppfoljning.gs, som ligger som egen skriptfil i projektet.
+ *  Här beskrivs bara kursen. Adresser står i arkets flik Inställningar. */
+function ufIndata_(data, senast, prov) {
+  var k = K_();
+  var anm = '';
+  try { anm = PropertiesService.getScriptProperties().getProperty('anmalanUrl') || ''; } catch (e) {}
+  var dm = k.delmoment.map(function (d) {
+    return { omrade: d.omrade, namn: d.namn, titel: d.namn, url: k.basUrl + (d.sida ? d.sida + '/' : '') };
+  });
+  var mal = k.deltentor.map(function (d, i) {
+    return { namn: d.namn, omraden: d.omraden, datum: d.datum || [],
+             repUrl: k.basUrl + 'del-' + (i + 1) + '/generalrepetition/' };
+  });
+  var elever = {};
+  for (var e in data) elever[e] = { poang: data[e], senastMs: senast[e] || null, klaradeMal: prov[e] || {} };
+  return {
+    kurs: k.titel.replace('Prövning ', ''), kursText: 'prövningen i ' + k.titel.replace('Prövning ', ''),
+    modell: 'deltentor', troskel: TROSKEL,
+    kvittoUrl: k.basUrl + 'mitt-kvitto/', anmalanUrl: anm, provInfo: '',
+    delmoment: dm, mal: mal, elever: elever
+  };
+}
+
 // ═════════════════════ WEBBAPPEN (elevens kvitto) ═════════════════════
 
 function doGet() {
@@ -533,7 +591,8 @@ function formaStruktur(email, scores, uppdISO, provMarks) {
     var sc = scores[d.omrade + ': ' + d.namn];
     var num = (sc === '' || sc == null) ? null : Number(sc);
     if (num != null && !isNaN(num)) harData = true;
-    omradenMap[d.omrade].push({ namn: d.namn, klarad: (num != null && num >= TROSKEL) });
+    omradenMap[d.omrade].push({ namn: d.namn, klarad: (num != null && num >= TROSKEL),
+                                url: d.sida ? K_().basUrl + d.sida + '/' : '' });
   }
   var omraden = [];
   var klaraOmraden = {};
@@ -548,12 +607,23 @@ function formaStruktur(email, scores, uppdISO, provMarks) {
   var deltentor = [];
   for (var t = 0; t < DT.length; t++) {
     var redo = true;
-    for (var i2 = 0; i2 < DT[t].omraden.length; i2++) if (!klaraOmraden[DT[t].omraden[i2]]) redo = false;
+    var kvar = [], antal = 0;
+    for (var i2 = 0; i2 < DT[t].omraden.length; i2++) {
+      if (!klaraOmraden[DT[t].omraden[i2]]) redo = false;
+      var lista = omradenMap[DT[t].omraden[i2]] || [];
+      for (var j2 = 0; j2 < lista.length; j2++) { antal++; if (!lista[j2].klarad) kvar.push(lista[j2]); }
+    }
+    var nasta = DT[t].kommande && DT[t].kommande.length ? DT[t].kommande[0] : '';
     deltentor.push({
       namn: DT[t].namn,
       vecka: DT[t].vecka,
       omraden: DT[t].omraden,
       status: provMarks[DT[t].namn] ? 'klarad' : (redo ? 'redo' : 'ej redo'),
+      nastaDatum: nasta,
+      kommande: DT[t].kommande || [],
+      dagarKvar: nasta ? dagarTill_(nasta) : null,
+      kvar: kvar,
+      antal: antal,
     });
   }
   return {
@@ -572,24 +642,30 @@ function byggKvittoHtml(email, data) {
   var anmalanUrl = '';
   try { anmalanUrl = PropertiesService.getScriptProperties().getProperty('anmalanUrl') || ''; } catch (e) {}
 
-  var nastaSteg = 'Du har klarat allt — snyggt jobbat!';
-  outer:
-  for (var i = 0; i < data.omraden.length; i++) {
-    var o = data.omraden[i];
-    for (var j = 0; j < o.delmoment.length; j++) {
-      if (!o.delmoment[j].klarad) {
-        nastaSteg = 'Nästa: <strong>' + esc(o.delmoment[j].namn) + '</strong> (' + esc(o.titel) + ')';
-        break outer;
-      }
-    }
-  }
+  /* Nästa steg = den deltenta som inte är godkänd och vars NÄSTA provdatum kommer först.
+   * Förr togs första ogjorda delmomentet uppifrån, alltså alltid Del 1 — även för eleven
+   * som har Del 2 om två veckor och Del 1 först i februari. */
+  var vitLank = 'style="color:#fff;text-decoration:underline;font-weight:700" target="_blank" rel="noopener"';
+  var mal = null;
   for (var t = 0; t < data.deltentor.length; t++) {
-    if (data.deltentor[t].status === 'redo') {
-      nastaSteg = 'Allt inför <strong>' + esc(data.deltentor[t].namn) + '</strong> sitter. Provet skrivs ' +
-        esc(data.deltentor[t].vecka) + ' — se Classroom för tid och sal.' +
-        (anmalanUrl ? ' <a style="color:#fff;text-decoration:underline;font-weight:700" href="' +
-         anmalanUrl + '" target="_blank" rel="noopener">Anmäl dig här →</a>' : '');
-      break;
+    var dtn = data.deltentor[t];
+    if (dtn.status === 'klarad') continue;
+    if (!mal || (dtn.nastaDatum && (!mal.nastaDatum || dtn.nastaDatum < mal.nastaDatum))) mal = dtn;
+  }
+  var nastaSteg = 'Du har klarat båda deltentorna — snyggt jobbat!';
+  if (mal) {
+    var nar = mal.nastaDatum
+      ? esc(mal.namn) + ' skrivs <strong>' + esc(provdagKort_(mal.nastaDatum)) + '</strong>' +
+        (mal.dagarKvar === 0 ? ', i dag.' : mal.dagarKvar === 1 ? ', i morgon.' : ', om ' + mal.dagarKvar + ' dagar.')
+      : esc(mal.namn) + ': inga fler provtillfällen i år. Prata med din lärare.';
+    var anm = anmalanUrl ? ' <a ' + vitLank + ' href="' + anmalanUrl + '">Anmäl dig →</a>' : '';
+    if (!mal.kvar.length) {
+      nastaSteg = nar + '<br>Alla checkpoints inför ' + esc(mal.namn) + ' sitter. Skriv generalrepetitionen och ett ' +
+        'övningsprov på tid innan, så vet du var du står.' + anm;
+    } else {
+      var f = mal.kvar[0];
+      nastaSteg = nar + '<br>' + mal.kvar.length + ' av ' + mal.antal + ' checkpoints kvar inför ' + esc(mal.namn) + '. Nästa: ' +
+        (f.url ? '<a ' + vitLank + ' href="' + f.url + '">' + esc(f.namn) + ' →</a>' : '<strong>' + esc(f.namn) + '</strong>') + anm;
     }
   }
 
@@ -610,15 +686,22 @@ function byggKvittoHtml(email, data) {
     var knapp = anmalanUrl
       ? ' <a class="anmal" href="' + anmalanUrl + '" target="_blank" rel="noopener">Anmäl dig →</a>'
       : '';
+    // "Redo" betyder alla checkpoints klara, inte att provet är klart. Efter ett underkänt
+    // prov står eleven kvar som redo, så texten talar om nästa TILLFÄLLE, inte "du är redo".
+    var nar = p.nastaDatum ? 'Nästa tillfälle ' + esc(provdagKort_(p.nastaDatum)) +
+      (p.kommande.length > 1 ? ' (sedan ' + esc(kortaDatum_(p.kommande.slice(1))) + ')' : '')
+      : 'Inga fler tillfällen i år';
     var text = p.status === 'klarad' ? '✅ Godkänd!'
-      : p.status === 'redo' ? '🎯 Du är redo — provet skrivs ' + esc(p.vecka) + knapp
-      : 'Skrivs ' + esc(p.vecka) + '. Gör klart checkpointsen i ' + esc(p.omraden.join(', ')) + ' först.';
+      : p.status === 'redo' ? '🎯 Alla checkpoints klara. ' + nar + '.' + knapp
+      : nar + '. ' + (p.antal - p.kvar.length) + ' av ' + p.antal + ' checkpoints klara.' + knapp;
     return '<div class="prov ' + p.status.replace(' ', '-') + '"><span class="prov-namn">' + esc(p.namn) +
       '</span><span class="prov-text">' + text + '</span></div>';
   }).join('');
 
   var banner = data.harData ? ''
-    : '<p class="info">Inga resultat än — gör en checkpoint längst ner på ett delmoment, så dyker dina framsteg upp här.</p>';
+    : '<p class="info">Inga resultat än. Gör en checkpoint längst ner på ett delmoment, så dyker dina framsteg upp här.<br>' +
+      '<strong>Gjort en checkpoint men inget syns?</strong> Det tar upp till en timme. Var du inloggad med ditt skolkonto (@ga.dbgy.se) ' +
+      'när du svarade? Annars: gör om checkpointen inloggad med skolkontot.</p>';
 
   var uppd = data.uppdaterad ? '<p class="foot">Uppdateras varje timme. Senast: ' + esc(formatTid(data.uppdaterad)) + '</p>'
     : '<p class="foot">Bara du och din lärare ser det här. Uppdateras varje timme.</p>';
@@ -652,7 +735,7 @@ function byggKvittoHtml(email, data) {
 '  h3 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; margin:22px 0 6px; }' +
 '  .foot { font-size:12px; color:#94a3b8; text-align:center; margin-top:18px; }' +
 '</style></head><body><div class="wrap">' +
-'  <div class="eyebrow">📼 Mitt kvitto · ' + esc(data.kurs) + '</div>' +
+'  <div class="eyebrow">Mitt kvitto · ' + esc(data.kurs) + '</div>' +
 '  <h1>Dina framsteg</h1>' +
 '  <div class="who">' + (email ? 'Inloggad som ' + esc(email) : 'Ej inloggad — öppna i egen flik och logga in med ditt skolkonto') + '</div>' +
    banner +

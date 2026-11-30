@@ -5,7 +5,7 @@ course: omlasning-2b
 moment: del-1
 moment_title: "Del 1 — generalrepetition"
 lesson_number: 1
-lesson_total: 1
+lesson_total: 3
 
 success_criteria:
   - Klara blandade uppgifter från BÅDA områdena i Del 1 utan ledtrådar
@@ -169,8 +169,8 @@ exercises:
 
 prev: andragradare/redo-att-tenta
 prev_lesson_title: "Redo att tenta? — Algebra och andragradare"
-next: logaritmer/potenslagar
-next_lesson_title: "Potenslagar"
+next: del-1/ovningsprov-1
+next_lesson_title: "Övningsprov 1 — Del 1"
 ---
 
 ## Sista steget före Del 1

@@ -40,7 +40,7 @@ how_to:
   - Börja med kom-igång-frågorna, de repeterar förra området
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 widget: "potens-leksak/v1"
 widget_height: 560
@@ -173,8 +173,8 @@ exercises:
         **b²⁰**
 
 exit_ticket_form: "https://docs.google.com/forms/d/e/1FAIpQLScueClV3ttDV9wMCxZOkCya4R1ox1mMgZ3F39d5Vi6hXuQkLA/viewform"
-prev: del-1/generalrepetition
-prev_lesson_title: "Generalrepetition — Del 1"
+prev: del-1/ovningsprov-2
+prev_lesson_title: "Övningsprov 2 — Del 1"
 next: exponentialfunktioner
 next_lesson_title: "Exponentialfunktioner"
 ---

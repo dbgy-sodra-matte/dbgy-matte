@@ -193,4 +193,4 @@ De två ser nästan likadana ut och har helt olika svar. `x⁵ = 32` har svaret 
 
 ## Kvar av Del 2
 
-Efter det här området återstår Statistik, och sedan generalrepetitionen som blandar alla tre områdena inför provet i vecka 47.
+Efter det här området återstår Statistik, och sedan generalrepetitionen som blandar alla tre områdena inför Del 2.

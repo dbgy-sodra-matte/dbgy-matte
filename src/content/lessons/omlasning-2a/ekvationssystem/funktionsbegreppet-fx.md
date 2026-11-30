@@ -39,7 +39,7 @@ how_to:
   - Börja med repetitionen högst upp, den håller Del 1 vid liv medan du läser Del 2
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 widget: "funktionsmaskinen/v1"
 widget_height: 560
@@ -149,8 +149,8 @@ exercises:
         Punkten är **(4, 9)**
 
 exit_ticket_form: "https://docs.google.com/forms/d/e/1FAIpQLSezAkXQKZHAr8NNvFK6MTLnSbVV8arIjx4YCAmlWVUHWGc5hQ/viewform"
-prev: del-1/generalrepetition
-prev_lesson_title: "Generalrepetition — Del 1"
+prev: del-1/ovningsprov-2
+prev_lesson_title: "Övningsprov 2 — Del 1"
 next: rata-linjens-ekvation
 next_lesson_title: "Räta linjens ekvation"
 ---

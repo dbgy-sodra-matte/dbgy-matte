@@ -42,7 +42,7 @@ how_to:
   - Börja med kom-igång-frågorna, de repeterar förra området
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## En term in i en parentes

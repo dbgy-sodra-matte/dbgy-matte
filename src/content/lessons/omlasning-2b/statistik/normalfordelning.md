@@ -39,7 +39,7 @@ how_to:
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Rita alltid en skiss av kurvan när du löser en uppgift, det ger poäng på provet
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## Kurvan och de två talen

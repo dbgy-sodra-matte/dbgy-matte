@@ -5,7 +5,7 @@ course: omlasning-2a
 moment: del-1
 moment_title: "Del 1 — generalrepetition"
 lesson_number: 1
-lesson_total: 1
+lesson_total: 3
 
 success_criteria:
   - Klara blandade uppgifter från hela Del 1 utan ledtrådar
@@ -186,8 +186,8 @@ exercises:
 
 prev: andragradare/redo-att-tenta
 prev_lesson_title: "Redo att tenta? — Algebra och andragradare"
-next: ekvationssystem/funktionsbegreppet-fx
-next_lesson_title: "Funktionsbegreppet f(x)"
+next: del-1/ovningsprov-1
+next_lesson_title: "Övningsprov 1 — Del 1"
 ---
 
 ## Provsimulering
@@ -206,6 +206,6 @@ Gör dem i ett svep, på papper, med miniräknare bredvid. Sikta på en timme.
 
 ## Efter Del 1
 
-När Del 1 är skriven fortsätter kursen med Del 2, som provas i vecka 47. Där ingår räta linjens ekvation, ekvationssystem, potenser och exponentialekvationer samt statistik.
+När Del 1 är skriven fortsätter kursen med Del 2, som skrivs i december, april eller maj. Datumen står på kursens startsida. Där ingår räta linjens ekvation, ekvationssystem, potenser och exponentialekvationer samt statistik.
 
 Klicka vidare nedan när du är klar här.

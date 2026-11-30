@@ -39,7 +39,7 @@ how_to:
   - Börja med repetitionen högst upp, den håller Del 1 vid liv medan du läser Del 2
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## Vad ett ekvationssystem är

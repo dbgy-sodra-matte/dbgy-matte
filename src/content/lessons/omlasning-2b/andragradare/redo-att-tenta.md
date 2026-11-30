@@ -73,11 +73,11 @@ exercises:
         3x² = 108 → x² = 36 → **x = ±6**
         → Tränas i delmoment 4: **Enkla andragradsekvationer**
 
-    - equation: "Lös ekvationen: x² − 7x = 0"
+    - equation: "Lös ekvationen: x² − 21x = 0"
       hint1: "Båda termerna innehåller x. Bryt ut, dela inte."
-      answer: ["x = 0 och x = 7", "0 och 7", "0, 7"]
+      answer: ["x = 0 och x = 21", "0 och 21", "0, 21"]
       solution: |
-        x(x − 7) = 0 → **x = 0 och x = 7**
+        x(x − 21) = 0 → **x = 0 och x = 21**
 
         Delar du med x tappar du lösningen x = 0.
         → Tränas i delmoment 5: **Nollproduktmetoden**

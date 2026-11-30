@@ -39,7 +39,7 @@ how_to:
   - Börja med kom-igång-frågorna, de repeterar förra delmomentet
   - Klicka upp "Teorigenomgång och exempel" och läs teorin
   - Gör övningarna. Fastnar du? Öppna ledtråd 1 först
-  - Klarar du alla sex utan ledtrådar sitter delmomentet, gå vidare till nästa
+  - Avsluta med checkpointen längst ner, minst 8 av 10 rätt så är delmomentet klart
 
 worked_example: |
   ## Vad likformighet betyder
@@ -94,12 +94,12 @@ exercises:
       solution: |
         20 / 5 = **4**
 
-    - equation: "Två likformiga figurer har skalfaktorn 3. En sida är 7 cm i den mindre figuren. Hur lång är motsvarande sida i den större? Svara i cm."
+    - equation: "Två likformiga figurer har skalfaktorn 4. En sida är 9 cm i den mindre figuren. Hur lång är motsvarande sida i den större? Svara i cm."
       hint1: "Multiplicera med skalfaktorn."
-      hint2: "7 · 3."
-      answer: ["21", "21 cm"]
+      hint2: "9 · 4."
+      answer: ["36", "36 cm"]
       solution: |
-        7 · 3 = **21 cm**
+        9 · 4 = **36 cm**
 
     - equation: "Två likformiga trianglar. I den mindre är sidorna 4 cm och 6 cm. Sidan som motsvarar 4 cm är 10 cm i den större. Hur lång är den sida som motsvarar 6 cm? Svara i cm."
       hint1: "Räkna först ut skalfaktorn med det sidpar du känner."
